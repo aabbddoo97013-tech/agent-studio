@@ -16,6 +16,7 @@ from agent_studio import __version__, config
 from agent_studio.agent import Agent
 from agent_studio.catalog import AGENTS_CATALOG, DELEGATES, MEDIA_CATALOG
 from agent_studio.prompts import DEFAULT_SYSTEM_PROMPT, build_system_prompt
+from agent_studio.pwa import default_provider_key, inject_pwa
 from agent_studio.providers.base import BaseProvider
 from agent_studio.providers.demo_provider import DemoProvider
 from agent_studio.providers.litellm_provider import LiteLLMProvider
@@ -40,6 +41,7 @@ except ImportError:
     pass
 
 config.ensure_dirs()
+inject_pwa()  # installable app («Add to Home screen» → full-screen) when served over HTTPS
 
 CSS = """
 <style>
@@ -184,8 +186,10 @@ with st.sidebar:
     provider_key = st.radio(
         "مزوّد النموذج / Provider",
         list(config.PROVIDER_PRESETS),
+        index=list(config.PROVIDER_PRESETS).index(default_provider_key(config.PROVIDER_PRESETS)),
         format_func=lambda k: config.PROVIDER_PRESETS[k]["label"],
         label_visibility="collapsed",
+        key="provider_key",
     )
     preset = config.PROVIDER_PRESETS[provider_key]
     is_demo = provider_key == "demo"
@@ -200,13 +204,13 @@ with st.sidebar:
         help=(f"يُقرأ أيضاً من متغير البيئة {preset['key_env']}" if preset.get("key_env") else preset.get("hint")),
     )
     if preset.get("requires_key") and preset.get("key_url"):
-        st.markdown(f"↳ [احصل على مفتاح مجاني]({preset['key_url']})")
+        st.markdown(f"↳ [احصل على مفتاح API هنا]({preset['key_url']})")
 
     model = st.text_input(
         "🧠 النموذج / Model",
         value=preset["model"],
         disabled=is_demo,
-        help="بصيغة LiteLLM، مثال: groq/llama-3.3-70b-versatile · gemini/gemini-2.5-flash · ollama/llama3.2",
+        help="بصيغة LiteLLM، مثال: deepseek/deepseek-chat · deepseek/deepseek-reasoner · groq/llama-3.3-70b-versatile · gemini/gemini-2.5-flash · ollama/llama3.2",
     )
     api_base = preset.get("api_base", "")
     if preset.get("needs_api_base"):

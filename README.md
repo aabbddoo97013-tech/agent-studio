@@ -23,12 +23,13 @@
 | 🧩 47 مهارة من 15 حزمة | Agent Skills (Anthropic) · superpowers · impeccable · hallmark · Stitch · Cloudflare security-audit · BugHunter · ffmpeg-skill · claude-seo · instagram · rea-video · HyperFrames · DeepTutor · CLI-Anything · **local-ai** (Fooocus · Ollama · OpenVoice · Penpot · AppFlowy · n8n · Cal.com · Supabase · Cline) — تُحمَّل تدريجياً (`load_skill`) |
 | 🏠 10 أدوات مفتوحة المصدر مدمجة | Fooocus · ComfyUI · Ollama · OpenVoice · Penpot · AppFlowy · n8n · Cal.com · Supabase · Cline — أدوات حقيقية حيث توجد واجهة (n8n، Supabase، Fooocus، Cline، Ollama) ومهارات تثبيت/استخدام للباقي |
 | 🧪 وضع تجريبي بدون مفتاح | عقل قواعدي محلي (عربي/إنجليزي) يشغّل كل الأدوات — للتجربة الفورية |
-| 🔌 أي مزوّد عبر LiteLLM | OpenAI · Groq · Gemini · OpenRouter · Ollama · **magpie** (بوابة محلية باشتراكاتك) · مخصص |
+| 🔌 أي مزوّد عبر LiteLLM | **DeepSeek** (deepseek-chat / deepseek-reasoner) · OpenAI · Groq · Gemini · OpenRouter · Ollama · **magpie** (بوابة محلية باشتراكاتك) · مخصص |
+| 📱 قابل للتثبيت كتطبيق (PWA) | عند النشر عبر HTTPS: «إضافة إلى الشاشة الرئيسية» تفتحه ملء الشاشة كتطبيق مستقل بأيقونته — والمزوّد صاحب المفتاح في البيئة يُختار تلقائياً عند الإقلاع |
 | 🎨 توليد الصور والفيديو | FLUX.2 · HunyuanImage · OmniGen2 · BAGEL · Wan2.1 · LTX-Video · HunyuanVideo · CogVideoX · Mochi عبر Replicate / fal / BFL، وكل النماذج المفتوحة عبر ComfyUI على جهازك |
 | 🤖 تفويض لوكلاء خارجيين | t3code · agent-browser · ffmpeg على جهازك (بتفعيل صريح) — انظر `install_agents.sh` |
 | 💬 واجهة ويب عربية/إنجليزية | محادثة، تتبّع الخطوات، معاينة الوسائط، تنزيل الملفات، إدارة الذاكرة، فهرس الوكلاء والمهارات |
 | 🛡️ أمان | الحاسبة تعتمد AST وليس `eval`، ملفات الوكيل محصورة في مجلد، `read_url` يرفض العناوين الخاصة، مهلة لكل أداة، التفويض معطّل افتراضياً |
-| ✅ اختبارات | 94 اختباراً (`pytest`) تغطي الأدوات والمهارات والموائم والحلقة (بطبقة HTTP وهمية) |
+| ✅ اختبارات | 98 اختباراً (`pytest`) تغطي الأدوات والمهارات والموائم والحلقة (بطبقة HTTP وهمية) |
 
 ## 🚀 التشغيل
 
@@ -44,7 +45,7 @@ pytest -q                     # 65 passed
 
 | الغرض | المتغير | أين |
 |---|---|---|
-| نموذج لغوي | `GROQ_API_KEY` / `GEMINI_API_KEY` / `OPENAI_API_KEY` / `OPENROUTER_API_KEY` | الشريط الجانبي أو `.env` |
+| نموذج لغوي | **`DEEPSEEK_API_KEY`** (مزوّد «DeepSeek» جاهز ويُختار تلقائياً عند وجود المفتاح) · `GROQ_API_KEY` / `GEMINI_API_KEY` / `OPENAI_API_KEY` / `OPENROUTER_API_KEY` | الشريط الجانبي أو `.env` |
 | بوابة magpie | لا مفتاح — `api_base=http://127.0.0.1:3425/v1` | اختر المزوّد «magpie» |
 | صور/فيديو | `REPLICATE_API_TOKEN` / `FAL_KEY` / `BFL_API_KEY` / `COMFYUI_URL` / `FOOOCUS_API_URL` | «مفاتيح إضافية» أو `.env` |
 | n8n · Supabase | `N8N_WEBHOOK_BASE_URL` (+ `N8N_WEBHOOK_HEADER`/`TOKEN`) · `SUPABASE_URL` + `SUPABASE_KEY` (+ `SUPABASE_ALLOW_WRITE=1` للإدراج) | «مفاتيح إضافية» أو `.env` |
@@ -122,6 +123,14 @@ cp .env.example .env
 AGENT_STUDIO_ENABLE_SHELL=1 ./run.sh   # تفعيل التفويض على جهازك
 ```
 
+### ☁️ رابط دائم من الهاتف (نشر مجاني على Hugging Face Space)
+```bash
+# مرة واحدة: حساب على huggingface.co ← Settings ← Access Tokens ← Create new token (Write)
+HF_TOKEN=hf_… python scripts/deploy_hf.py                                   # Space خاص ← رابط https://<user>-agent-studio.hf.space
+HF_TOKEN=hf_… python scripts/deploy_hf.py --secret DEEPSEEK_API_KEY=sk-…    # المفتاح يُخزَّن في إعدادات الـ Space فيفتح التطبيق على DeepSeek مباشرة
+```
+بعد الفتح من الهاتف: ⋮ ← **«إضافة إلى الشاشة الرئيسية»** ← أيقونة تطبيق تفتح ملء الشاشة.
+
 ## 🏗️ البنية
 
 ```
@@ -157,4 +166,4 @@ Apache-2.0 — مثل المستودع الأصلي. المهارات المضم
 
 ## English summary
 
-**Agent Studio** is a Python tool-calling agent with a Streamlit web UI. It plans, calls 25 real tools (safe calculator, clock, weather, Wikipedia, DuckDuckGo, URL reading, Firecrawl, sandboxed files, persistent memory, image/video generation via Replicate/fal/BFL/ComfyUI/Fooocus, **GHOST digital-footprint check** (phone-number metadata + username search on public profile pages, public sources only, no data brokers), **n8n** workflow webhooks, **Supabase** reads/inserts through PostgREST, shell delegation to t3code/cline/agent-browser/ffmpeg) and progressively loads 47 **Agent Skills** from 15 packs (38 vendored: Anthropic, superpowers, impeccable, hallmark, Stitch, Cloudflare security-audit, BugHunter, ffmpeg, claude-seo, instagram, rea-video, HyperFrames, DeepTutor, CLI-Anything; plus 9 written for the open-source apps Fooocus, Ollama, OpenVoice, Penpot, AppFlowy, n8n, Cal.com, Supabase, Cline). It runs **immediately without any API key** (rule-based demo brain) and upgrades to any LLM through **LiteLLM** (OpenAI, Groq, Gemini, OpenRouter, Ollama, the local **magpie** gateway, or any OpenAI-compatible endpoint). `pip install -r requirements.txt && ./run.sh` · `pytest -q` (94 tests). The README tables map every repository in your list to how it is integrated.
+**Agent Studio** is a Python tool-calling agent with a Streamlit web UI. It plans, calls 25 real tools (safe calculator, clock, weather, Wikipedia, DuckDuckGo, URL reading, Firecrawl, sandboxed files, persistent memory, image/video generation via Replicate/fal/BFL/ComfyUI/Fooocus, **GHOST digital-footprint check** (phone-number metadata + username search on public profile pages, public sources only, no data brokers), **n8n** workflow webhooks, **Supabase** reads/inserts through PostgREST, shell delegation to t3code/cline/agent-browser/ffmpeg) and progressively loads 47 **Agent Skills** from 15 packs (38 vendored: Anthropic, superpowers, impeccable, hallmark, Stitch, Cloudflare security-audit, BugHunter, ffmpeg, claude-seo, instagram, rea-video, HyperFrames, DeepTutor, CLI-Anything; plus 9 written for the open-source apps Fooocus, Ollama, OpenVoice, Penpot, AppFlowy, n8n, Cal.com, Supabase, Cline). It runs **immediately without any API key** (rule-based demo brain) and upgrades to any LLM through **LiteLLM** (**DeepSeek** preset included — `deepseek-chat` / `deepseek-reasoner`, auto-selected when `DEEPSEEK_API_KEY` is set — OpenAI, Groq, Gemini, OpenRouter, Ollama, the local **magpie** gateway, or any OpenAI-compatible endpoint). Served over HTTPS it is installable as a **PWA** («Add to Home screen» → full-screen app). `scripts/deploy_hf.py` publishes it to a Hugging Face Space for a permanent link. `pip install -r requirements.txt && ./run.sh` · `pytest -q` (98 tests). The README tables map every repository in your list to how it is integrated.

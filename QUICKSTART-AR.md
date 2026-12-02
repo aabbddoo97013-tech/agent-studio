@@ -29,11 +29,14 @@
 
 ## 2) أضف مفتاح نموذج (يفتح المحادثة الحرة)
 
-الشريط الجانبي → **المزوّد**:
-1. **Groq** (مجاني وسريع جداً) → https://console.groq.com/keys → الصق المفتاح في الحقل.
-2. أو **Gemini** (مجاني) → https://aistudio.google.com/apikey
-3. أو **OpenRouter / OpenAI** أو **مخصص** (أي endpoint متوافق مع OpenAI، مثل magpie).
-4. أو **Ollama** — نموذج محلي بدون مفتاح وبدون إنترنت (§5).
+الشريط الجانبي (≈) → **المزوّد**:
+1. **🐋 DeepSeek** (الخيار الأول بعد التجريبي) → مفتاح من https://platform.deepseek.com/api_keys → الصقه → اضغط **«اختبار الاتصال»**. النموذج الافتراضي `deepseek/deepseek-chat`؛ للتفكير العميق اكتب `deepseek/deepseek-reasoner` في حقل النموذج.
+2. أو **Groq** (مجاني وسريع) → https://console.groq.com/keys
+3. أو **Gemini** (مجاني) → https://aistudio.google.com/apikey
+4. أو **OpenRouter / OpenAI** أو **مخصص** (أي endpoint متوافق مع OpenAI، مثل magpie).
+5. أو **Ollama** — نموذج محلي بدون مفتاح وبدون إنترنت (§5).
+
+> إذا كان المفتاح في `.env` (أو في أسرار الـ Space المنشور) يُختار مزوّده تلقائياً عند فتح التطبيق.
 
 المفتاح الملصوق في الشريط الجانبي يُحفظ لهذه الجلسة فقط. لتثبيته: انسخ `.env.example` إلى `.env` واملأ ما تملك، ثم أعد التشغيل.
 
@@ -53,9 +56,16 @@ pip install -r requirements.txt
 - macOS/Linux إن رفض `./run.sh`: `chmod +x run.sh install_agents.sh`
 - منفذ مشغول: `PORT=8502 ./run.sh`
 - للاستخدام من الهاتف على نفس الشبكة: التطبيق يستمع على `0.0.0.0` — افتح `http://<IP-الجهاز>:8501`.
-- الاختبارات (للمطورين): `pytest -q` → 94 اختباراً.
+- الاختبارات (للمطورين): `pytest -q` → 98 اختباراً.
 
 ---
+
+### 📱 من الهاتف: رابط دائم + تثبيت كتطبيق
+```bash
+HF_TOKEN=hf_… python scripts/deploy_hf.py        # ينشر التطبيق على Hugging Face Space (خاص) من أي حاسوب
+```
+ثم من هاتفك افتح `https://<user>-agent-studio.hf.space` ← ⋮ ← **«إضافة إلى الشاشة الرئيسية»** ← تفتحه كتطبيق ملء الشاشة بأيقونته.
+(أنشئ الرمز في huggingface.co ← Settings ← Access Tokens ← Create new token ← Write.)
 
 ## 4) الواجهة — 9 تبويبات
 

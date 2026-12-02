@@ -61,6 +61,16 @@ PROVIDER_PRESETS: dict[str, dict[str, Any]] = {
         "key_env": "",
         "key_url": "",
     },
+    "deepseek": {
+        "label": "🐋 DeepSeek — ذكي ورخيص · يدعم الأدوات",
+        "model": "deepseek/deepseek-chat",
+        "requires_key": True,
+        "needs_api_base": False,
+        "api_base": "https://api.deepseek.com",
+        "key_env": "DEEPSEEK_API_KEY",
+        "key_url": "https://platform.deepseek.com/api_keys",
+        "hint": "deepseek-chat (V3) للسرعة · deepseek-reasoner (R1) للتفكير العميق — بدّله في حقل النموذج",
+    },
     "groq": {
         "label": "⚡ Groq — سريع ومجاني",
         "model": "groq/llama-3.3-70b-versatile",
