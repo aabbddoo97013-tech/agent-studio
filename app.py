@@ -43,6 +43,28 @@ except ImportError:
 config.ensure_dirs()
 inject_pwa()  # installable app («Add to Home screen» → full-screen) when served over HTTPS
 
+
+def gate_with_password() -> None:
+    """Optional password gate for public hosting (Streamlit Community Cloud): set APP_PASSWORD to enable.
+
+    Protects API keys stored as app secrets from being used by strangers who find the public URL.
+    """
+    expected = config.get_key("APP_PASSWORD")
+    if not expected or st.session_state.get("app_unlocked"):
+        return
+    st.markdown("## 🔒 Agent Studio")
+    st.write("هذا التطبيق محمي بكلمة مرور. / This app is password protected.")
+    pw = st.text_input("كلمة المرور / Password", type="password")
+    if st.button("دخول / Unlock", type="primary"):
+        if pw == expected:
+            st.session_state["app_unlocked"] = True
+            st.rerun()
+        st.error("كلمة المرور غير صحيحة / Wrong password.")
+    st.stop()
+
+
+gate_with_password()
+
 CSS = """
 <style>
 [data-testid="stChatMessageContent"] { direction: auto; }

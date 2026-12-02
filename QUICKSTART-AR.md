@@ -60,12 +60,11 @@ pip install -r requirements.txt
 
 ---
 
-### 📱 من الهاتف: رابط دائم + تثبيت كتطبيق
-```bash
-HF_TOKEN=hf_… python scripts/deploy_hf.py        # ينشر التطبيق على Hugging Face Space (خاص) من أي حاسوب
-```
-ثم من هاتفك افتح `https://<user>-agent-studio.hf.space` ← ⋮ ← **«إضافة إلى الشاشة الرئيسية»** ← تفتحه كتطبيق ملء الشاشة بأيقونته.
-(أنشئ الرمز في huggingface.co ← Settings ← Access Tokens ← Create new token ← Write.)
+### 📱 من الهاتف: رابط دائم + تثبيت كتطبيق (مجاني)
+1. حساب GitHub ← مستودع عام باسم `agent-studio` يضم ملفات المشروع (`app.py` و`requirements.txt` في الجذر).
+2. `share.streamlit.io` ← **Continue with GitHub** ← **Create app** ← المستودع ← `app.py` ← **Deploy**.
+3. Settings ← **Secrets**: `DEEPSEEK_API_KEY = "sk-…"` و`APP_PASSWORD = "…"` (التطبيق عام — كلمة المرور تحمي مفتاحك).
+4. من الهاتف: افتح الرابط ← ⋮ ← **«إضافة إلى الشاشة الرئيسية»**.
 
 ## 4) الواجهة — 9 تبويبات
 

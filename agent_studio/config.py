@@ -34,11 +34,22 @@ SETTINGS: dict[str, Any] = {
 
 
 def get_key(*names: str) -> Optional[str]:
-    """First non-empty value among env vars / runtime keys, in order."""
+    """First non-empty value among env vars / runtime keys / ``st.secrets``, in order.
+
+    ``st.secrets`` covers Streamlit Community Cloud's «Secrets» (the ``[secrets]`` TOML file), so a
+    deployed app can keep ``DEEPSEEK_API_KEY`` or ``APP_PASSWORD`` out of the repository.
+    """
+    secrets: dict[str, Any] = {}
+    try:  # pragma: no cover - needs a Streamlit runtime with secrets.toml
+        import streamlit as st
+
+        secrets = dict(st.secrets)  # type: ignore[arg-type]
+    except Exception:  # noqa: BLE001 - bare mode / no secrets file
+        secrets = {}
     for name in names:
-        value = os.getenv(name) or RUNTIME_KEYS.get(name)
+        value = os.getenv(name) or RUNTIME_KEYS.get(name) or secrets.get(name)
         if value:
-            return value.strip()
+            return str(value).strip()
     return None
 
 

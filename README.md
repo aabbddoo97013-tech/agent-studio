@@ -123,13 +123,18 @@ cp .env.example .env
 AGENT_STUDIO_ENABLE_SHELL=1 ./run.sh   # تفعيل التفويض على جهازك
 ```
 
-### ☁️ رابط دائم من الهاتف (نشر مجاني على Hugging Face Space)
-```bash
-# مرة واحدة: حساب على huggingface.co ← Settings ← Access Tokens ← Create new token (Write)
-HF_TOKEN=hf_… python scripts/deploy_hf.py                                   # Space خاص ← رابط https://<user>-agent-studio.hf.space
-HF_TOKEN=hf_… python scripts/deploy_hf.py --secret DEEPSEEK_API_KEY=sk-…    # المفتاح يُخزَّن في إعدادات الـ Space فيفتح التطبيق على DeepSeek مباشرة
-```
-بعد الفتح من الهاتف: ⋮ ← **«إضافة إلى الشاشة الرئيسية»** ← أيقونة تطبيق تفتح ملء الشاشة.
+### ☁️ رابط دائم من الهاتف — النشر المجاني
+**الخيار المجاني: Streamlit Community Cloud** (يتطلب حساب GitHub):
+1. ارفع المشروع إلى مستودع **عام** على GitHub (`github.com/new` ← الاسم `agent-studio` ← Create repository ← «uploading an existing file» أو ارفع `agent-studio.zip` بعد فكّه).
+2. `share.streamlit.io` ← **Continue with GitHub** ← **Create app** ← اختر المستودع ← Branch `main` ← Main file path `app.py` ← **Deploy**.
+3. في إعدادات التطبيق ← **Secrets** أضف:
+   ```toml
+   DEEPSEEK_API_KEY = "sk-…"
+   APP_PASSWORD = "كلمة-سر-تختارها"   # التطبيق عام، فهذه تحمي مفتاحك
+   ```
+4. من الهاتف: افتح الرابط ← ⋮ ← **«إضافة إلى الشاشة الرئيسية»** ← تطبيق ملء الشاشة.
+
+**خيار Hugging Face Space** (`scripts/deploy_hf.py`): يبقى متاحاً لحسابات PRO (HF صارت تطلب PRO لمساحات Docker/Gradio).
 
 ## 🏗️ البنية
 
