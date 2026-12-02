@@ -1,0 +1,6 @@
+streamlit>=1.36,<2
+litellm>=1.45
+requests>=2.31
+python-dotenv>=1.0
+ddgs>=9.0
+pytest>=8.0

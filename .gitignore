@@ -1,0 +1,9 @@
+.env
+.streamlit/secrets.toml
+__pycache__/
+*.pyc
+.pytest_cache/
+agent_workspace/files/*
+!agent_workspace/files/.gitkeep
+agent_workspace/memory.json
+.DS_Store
