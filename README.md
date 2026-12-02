@@ -18,7 +18,8 @@
 | الميزة | التفاصيل |
 |---|---|
 | 🔁 حلقة Tool-calling كاملة | تفكير ← استدعاء أداة ← نتيجة ← … ← إجابة نهائية، مع حد أقصى للخطوات ولوحة تتبّع شفافة |
-| 🧰 20 أداة حقيقية | حاسبة آمنة، ساعة، طقس، ويكيبيديا، بحث ويب، قراءة الروابط، Firecrawl، ملفات، ذاكرة دائمة، توليد صور/فيديو، ComfyUI، تفويض لوكلاء CLI |
+| 🧰 22 أداة حقيقية | حاسبة آمنة، ساعة، طقس، ويكيبيديا، بحث ويب، قراءة الروابط، Firecrawl، ملفات، ذاكرة دائمة، توليد صور/فيديو، ComfyUI، فحص البصمة الرقمية، تفويض لوكلاء CLI |
+| 👻 البصمة الرقمية (GHOST) | فحص رقم هاتف (البلد/المشغّل/النوع/المنطقة الزمنية من بيانات الرقم) واسم مستخدم عبر 34 موقعاً عاماً شائعاً (478 في الوضع الشامل، قواعد Sherlock) — **مصادر عامة فقط**: لا وسطاء بيانات (Truecaller…) ولا واجهات غير رسمية |
 | 🧩 38 مهارة من 14 حزمة | Agent Skills (Anthropic) · superpowers · impeccable · hallmark · Stitch · Cloudflare security-audit · BugHunter · ffmpeg-skill · claude-seo · instagram · rea-video · HyperFrames · DeepTutor · CLI-Anything — تُحمَّل تدريجياً (`load_skill`) |
 | 🧪 وضع تجريبي بدون مفتاح | عقل قواعدي محلي (عربي/إنجليزي) يشغّل كل الأدوات — للتجربة الفورية |
 | 🔌 أي مزوّد عبر LiteLLM | OpenAI · Groq · Gemini · OpenRouter · Ollama · **magpie** (بوابة محلية باشتراكاتك) · مخصص |
@@ -26,7 +27,7 @@
 | 🤖 تفويض لوكلاء خارجيين | t3code · agent-browser · ffmpeg على جهازك (بتفعيل صريح) — انظر `install_agents.sh` |
 | 💬 واجهة ويب عربية/إنجليزية | محادثة، تتبّع الخطوات، معاينة الوسائط، تنزيل الملفات، إدارة الذاكرة، فهرس الوكلاء والمهارات |
 | 🛡️ أمان | الحاسبة تعتمد AST وليس `eval`، ملفات الوكيل محصورة في مجلد، `read_url` يرفض العناوين الخاصة، مهلة لكل أداة، التفويض معطّل افتراضياً |
-| ✅ اختبارات | 65 اختباراً (`pytest`) تغطي الأدوات والمهارات والموائم والحلقة (بطبقة HTTP وهمية) |
+| ✅ اختبارات | 74 اختباراً (`pytest`) تغطي الأدوات والمهارات والموائم والحلقة (بطبقة HTTP وهمية) |
 
 ## 🚀 التشغيل
 
@@ -68,6 +69,8 @@ cp .env.example .env
 | `list_skills` / `load_skill` | فهرس المهارات وتحميل تعليماتها تدريجياً | — |
 | `generate_image` / `generate_video` | FLUX.2 · Wan · LTX · Hunyuan · CogVideoX… | مفتاح Replicate/fal/BFL |
 | `comfyui_run` | تنفيذ سير عمل ComfyUI (كل النماذج المفتوحة) | ComfyUI على جهازك |
+| `phone_lookup` | بيانات رقم هاتف عامة (libphonenumber) + بحث ويب + استعلامات يدوية + قائمة خصوصية | — |
+| `username_search` | فحص اسم مستخدم في صفحات بروفايل عامة (سريع: 34 موقعاً · شامل: 478) | — |
 | `delegate` | t3code · agent-browser · ffmpeg على جهازك | `AGENT_STUDIO_ENABLE_SHELL=1` |
 
 ## 🧩 الوكلاء والمهارات المدمجة
@@ -132,4 +135,4 @@ Apache-2.0 — مثل المستودع الأصلي. المهارات المضم
 
 ## English summary
 
-**Agent Studio** is a Python tool-calling agent with a Streamlit web UI. It plans, calls 20 real tools (safe calculator, clock, weather, Wikipedia, DuckDuckGo, URL reading, Firecrawl, sandboxed files, persistent memory, image/video generation via Replicate/fal/BFL/ComfyUI, shell delegation to t3code/agent-browser/ffmpeg) and progressively loads 38 vendored **Agent Skills** from 14 packs (Anthropic, superpowers, impeccable, hallmark, Stitch, Cloudflare security-audit, BugHunter, ffmpeg, claude-seo, instagram, rea-video, HyperFrames, DeepTutor, CLI-Anything). It runs **immediately without any API key** (rule-based demo brain) and upgrades to any LLM through **LiteLLM** (OpenAI, Groq, Gemini, OpenRouter, Ollama, the local **magpie** gateway, or any OpenAI-compatible endpoint). `pip install -r requirements.txt && ./run.sh` · `pytest -q` (65 tests). The README tables map every repository in your list to how it is integrated.
+**Agent Studio** is a Python tool-calling agent with a Streamlit web UI. It plans, calls 22 real tools (safe calculator, clock, weather, Wikipedia, DuckDuckGo, URL reading, Firecrawl, sandboxed files, persistent memory, image/video generation via Replicate/fal/BFL/ComfyUI, **GHOST digital-footprint check** (phone-number metadata + username search on public profile pages, public sources only, no data brokers), shell delegation to t3code/agent-browser/ffmpeg) and progressively loads 38 vendored **Agent Skills** from 14 packs (Anthropic, superpowers, impeccable, hallmark, Stitch, Cloudflare security-audit, BugHunter, ffmpeg, claude-seo, instagram, rea-video, HyperFrames, DeepTutor, CLI-Anything). It runs **immediately without any API key** (rule-based demo brain) and upgrades to any LLM through **LiteLLM** (OpenAI, Groq, Gemini, OpenRouter, Ollama, the local **magpie** gateway, or any OpenAI-compatible endpoint). `pip install -r requirements.txt && ./run.sh` · `pytest -q` (74 tests). The README tables map every repository in your list to how it is integrated.
