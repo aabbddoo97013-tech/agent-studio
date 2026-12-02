@@ -15,7 +15,7 @@ from .. import config
 from . import Tool
 
 FIRECRAWL_API = "https://api.firecrawl.dev/v1"
-_SKIP = {"script", "style", "noscript", "svg", "head", "iframe", "canvas"}
+_SKIP = {"script", "style", "noscript", "svg", "head", "iframe", "canvas", "nav", "aside", "form", "button", "select", "footer", "header"}
 _BLOCK = {"p", "div", "br", "li", "h1", "h2", "h3", "h4", "h5", "h6", "tr", "section", "article", "header", "footer", "blockquote", "pre", "ul", "ol", "table"}
 
 
