@@ -14,7 +14,7 @@ def test_default_registry_has_all_tools():
         "calculator", "current_datetime", "get_weather", "wikipedia_search", "web_search",
         "list_files", "read_file", "write_file", "save_memory", "recall_memory", "forget_memory",
         "read_url", "firecrawl_scrape", "firecrawl_search", "list_skills", "load_skill",
-        "generate_image", "generate_video", "comfyui_run", "delegate",
+        "generate_image", "generate_video", "comfyui_run", "delegate", "phone_lookup", "username_search",
     }
     schemas = registry.schemas()
     assert all(s["type"] == "function" and "parameters" in s["function"] for s in schemas)

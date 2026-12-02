@@ -23,6 +23,7 @@ from agent_studio.schemas import AgentResult
 from agent_studio.skills import get_library
 from agent_studio.tools import build_default_registry
 from agent_studio.tools.media import available_providers
+from agent_studio.tools.osint import phone_lookup, username_search
 
 st.set_page_config(
     page_title="Agent Studio · وكيل الذكاء الاصطناعي",
@@ -60,6 +61,7 @@ EXAMPLES = [
     ("📝 أنشئ ملفاً", "أنشئ ملفاً باسم ideas.md يحوي ثلاث أفكار لمشروع ذكاء اصطناعي"),
     ("🧠 تذكر معلومة", "تذكر أن لوني المفضل هو الأزرق"),
     ("🎨 ولّد صورة", "ولّد صورة لجبال جرجرة عند الغروب"),
+    ("👻 افحص اسم مستخدم", "افحص اسم المستخدم asep"),
 ]
 
 EXTRA_KEYS = [  # (env var, label, placeholder)
@@ -293,7 +295,7 @@ if is_demo:
 elif preset["requires_key"] and not (api_key or env_value):
     st.warning(f"⚠️ لم يُدخل مفتاح API بعد — أضفه من الشريط الجانبي أو عبر متغير البيئة `{preset['key_env']}` (ملف .env).")
 
-tab_chat, tab_files, tab_memory, tab_hub, tab_about = st.tabs(["💬 المحادثة", "📁 ملفات الوكيل", "🧠 الذاكرة", "🧩 الوكلاء والمهارات", "ℹ️ كيف يعمل"])
+tab_chat, tab_files, tab_memory, tab_hub, tab_ghost, tab_about = st.tabs(["💬 المحادثة", "📁 ملفات الوكيل", "🧠 الذاكرة", "🧩 الوكلاء والمهارات", "👻 البصمة الرقمية", "ℹ️ كيف يعمل"])
 
 # ---------------------------------------------------------------------------
 # chat tab
@@ -456,6 +458,42 @@ with tab_hub:
             st.caption(f"`{name}` → `{d['binary']}` · {d['hint']} · التثبيت: {d['install']}")
 
 # ---------------------------------------------------------------------------
+# ghost tab: digital footprint (phone / username)
+# ---------------------------------------------------------------------------
+with tab_ghost:
+    st.markdown("## 👻 Ghost — فحص البصمة الرقمية")
+    st.caption("أدخل رقم هاتف أو اسم مستخدم وشاهد كم يعرفه الإنترنت عنه — من **المصادر العامة فقط**.")
+    st.warning(
+        "⚠️ **استخدام مسؤول:** افحص رقمك/اسم مستخدمك أنت، أو برضا صاحبه. الأداة تقرأ بيانات الرقم الوصفية وصفحات "
+        "الحسابات العامة ونتائج البحث فقط — لا تستخدم وسطاء بيانات الأشخاص ولا واجهات غير رسمية، وتشير دائماً إلى "
+        "«حسابات مرجّحة» تحتاج تحققاً يدوياً."
+    )
+    kind = st.radio("نوع الفحص", ["📱 رقم هاتف", "👻 اسم مستخدم"], horizontal=True, label_visibility="collapsed")
+    col_a, col_b = st.columns([3, 1])
+    if kind == "📱 رقم هاتف":
+        phone_value = col_a.text_input("رقم الهاتف", placeholder="+213 555 12 34 56  (E.164) أو 0555123456", key="ghost_phone")
+        region_value = col_b.text_input("رمز البلد إن لم يبدأ بـ +", value="DZ", key="ghost_region")
+    else:
+        user_value = col_a.text_input("اسم المستخدم (بدون @)", placeholder="مثال: asep", key="ghost_user")
+        scope_label = col_b.selectbox("نطاق المواقع", ["سريع · المواقع الشائعة", "شامل · قاعدة Sherlock كاملة"], key="ghost_scope")
+        web_search_on = st.checkbox("البحث في الويب أيضاً", value=True, key="ghost_web")
+    if st.button("🔍 ابدأ الفحص", type="primary", key="ghost_run"):
+        with st.status("👻 Ghost يعمل…", expanded=True) as gstatus:
+            if kind == "📱 رقم هاتف":
+                gstatus.update(label=f"تحليل الرقم {phone_value} + بحث عام")
+                report = phone_lookup(phone_value.strip(), (region_value or None), web=True)
+            else:
+                gstatus.update(label=f"فحص الاسم {user_value} في {'كل' if scope_label.startswith('شامل') else 'المواقع الشائعة'}")
+                report = username_search(user_value.strip(), scope="all" if scope_label.startswith("شامل") else "fast", web=web_search_on)
+            gstatus.update(label="✅ اكتمل الفحص", state="complete")
+        st.session_state["ghost_report"] = report
+        st.session_state["ghost_kind"] = kind
+    if "ghost_report" in st.session_state:
+        st.markdown(st.session_state["ghost_report"])
+        name = "phone" if st.session_state.get("ghost_kind", "").startswith("📱") else "username"
+        st.download_button("⬇️ تنزيل التقرير (.md)", data=st.session_state["ghost_report"].encode("utf-8"), file_name=f"ghost-{name}-report.md", key="ghost_dl")
+
+# ---------------------------------------------------------------------------
 # about tab
 # ---------------------------------------------------------------------------
 with tab_about:
@@ -474,6 +512,7 @@ with tab_about:
                    media: generate_image · generate_video · comfyui_run   (Replicate · fal · BFL · ComfyUI)
                    skills: list_skills · load_skill   (38 مهارة من 14 حزمة — progressive disclosure)
                    agents: delegate → t3code · agent-browser · ffmpeg  (على جهازك، بتفعيل صريح)
+                   osint: phone_lookup · username_search  (بصمة رقمية من مصادر عامة — Sherlock rules + libphonenumber)
 ```
 
 **كيف تعمل الحلقة؟** يرسل الوكيل المحادثة + تعريفات الأدوات إلى النموذج ← إما يجيب مباشرة أو يطلب استدعاء أداة ←

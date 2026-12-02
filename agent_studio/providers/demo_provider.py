@@ -141,6 +141,17 @@ _SKILL_LOAD = re.compile(
     re.IGNORECASE,
 )
 _URL_RE = re.compile(r"https?://[^\s<>\"'()]+", re.IGNORECASE)
+# ---- digital footprint (phone / username) --------------------------------
+_PHONE_RE = re.compile(r"(?<!\d)(\+?\d[\d\s\-().]{7,}\d)(?!\d)")
+_PHONE_HINT = ("رقم", "هاتف", "phone", "telephone", "رقمه", "رقمي", "بصمه", "بصمة", "footprint", "اوسنت")
+_USERNAME_RE = re.compile(
+    r"(?:افحص|فحص|تحقق من|ابحث عن|تتبع|تتبّع|check|lookup|track|find|search|scan|investigate)\s+"
+    r"(?:اسم\s+المستخدم|اسم\s+حساب|اليوزر|اليوزرنيم|الحساب|username|user\s*name|user|profile|handle)\s*[:=]?\s*[@\"]?([A-Za-z0-9_.\-]{2,30})",
+    re.IGNORECASE,
+)
+_USERNAME_AT = re.compile(r"^\s*@([A-Za-z0-9_.\-]{2,30})\s*$")
+_USERNAME_KV = re.compile(r"(?:username|user|handle|يوزر|اليوزر)\s*[:=]\s*[@\"]?([A-Za-z0-9_.\-]{2,30})", re.IGNORECASE)
+_PHONE_DIAL_RE = re.compile(r"(?:رقم|هاتف|phone|number|tel)\s*[:=]?\s*(\+?\d[\d\s\-().]{7,}\d)", re.IGNORECASE)
 _READ_HINT = ("اقرا", "اقرأ", "افتح", "لخص", "لخّص", "summari", "read", "open", "fetch", "scrape", "ماذا في", "محتوى", "ماذا يقول", "what does")
 _NAME_RE = re.compile(
     r"(?:باسم|اسمه|اسمها|اسم الملف|اسم|called|named|name it|name the file|file name|filename)\s*:?\s+([^\s,،]+)",
@@ -366,6 +377,14 @@ class DemoProvider(BaseProvider):
         if m:
             return [("load_skill", {"name": (m.group(1) or m.group(2) or "").strip(":")})], thought(["load_skill"])
 
+        # ---- digital footprint ------------------------------------------------
+        m = _USERNAME_AT.match(raw) or _USERNAME_RE.search(raw) or _USERNAME_KV.search(raw)
+        if m:
+            return [("username_search", {"username": m.group(1)})], thought(["username_search"])
+        m = _PHONE_DIAL_RE.search(raw) or (_PHONE_RE.search(raw) if _has(t, *_PHONE_HINT) or re.fullmatch(r"[\d\s+\-().]{9,}", t) else None)
+        if m:
+            return [("phone_lookup", {"phone": m.group(1).strip(), "region": "DZ"})], thought(["phone_lookup"])
+
         # ---- media generation -------------------------------------------------
         if _has(t, *_VIDEO_TRIG) and not _has(t, *_IMAGE_TRIG):
             return [("generate_video", {"prompt": _strip_trigger(raw, _VIDEO_TRIG) or raw})], thought(["generate_video"])
@@ -462,6 +481,8 @@ class DemoProvider(BaseProvider):
                 parts.append("🧩 " + content)
             elif name == "delegate":
                 parts.append("🤖 " + content)
+            elif name in ("phone_lookup", "username_search"):
+                parts.append("👻 " + content)
             elif name in ("read_url", "firecrawl_scrape"):
                 parts.append("🌐 " + content)
             elif name == "firecrawl_search":

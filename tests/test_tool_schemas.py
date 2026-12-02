@@ -40,6 +40,8 @@ def test_every_tool_runs_with_schema_shaped_arguments(workspace):
         "generate_video": {"prompt": "a cat"},
         "comfyui_run": {"workflow": "{}", "prompt": "a cat"},
         "delegate": {"agent": "ffmpeg", "task": "-version"},
+        "phone_lookup": {"phone": "+213555123456", "web": False},
+        "username_search": {"username": "nobody-xyz-404", "scope": "fast", "web": False},
     }
     for tool in registry.tools:
         args = {k: v for k, v in sample[tool.name].items() if k in tool.parameters.get("properties", {})}

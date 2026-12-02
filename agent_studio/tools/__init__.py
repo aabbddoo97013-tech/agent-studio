@@ -105,6 +105,7 @@ def build_default_registry(timeout: Optional[float] = None) -> ToolRegistry:
     from .delegate import DELEGATE_TOOL
     from .files import LIST_FILES_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL
     from .memory import FORGET_MEMORY_TOOL, RECALL_MEMORY_TOOL, SAVE_MEMORY_TOOL
+    from .osint import PHONE_LOOKUP_TOOL, USERNAME_SEARCH_TOOL
     from .media import COMFYUI_TOOL, GENERATE_IMAGE_TOOL, GENERATE_VIDEO_TOOL
     from .skills_tools import LIST_SKILLS_TOOL, LOAD_SKILL_TOOL
     from .web import FIRECRAWL_SCRAPE_TOOL, FIRECRAWL_SEARCH_TOOL, READ_URL_TOOL
@@ -123,6 +124,8 @@ def build_default_registry(timeout: Optional[float] = None) -> ToolRegistry:
         LIST_SKILLS_TOOL, LOAD_SKILL_TOOL,
         # media & external agents
         GENERATE_IMAGE_TOOL, GENERATE_VIDEO_TOOL, COMFYUI_TOOL, DELEGATE_TOOL,
+        # footprint
+        PHONE_LOOKUP_TOOL, USERNAME_SEARCH_TOOL,
     ]
     return ToolRegistry(tools, timeout=timeout or config.TOOL_TIMEOUT_SECONDS)
 
