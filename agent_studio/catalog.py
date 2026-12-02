@@ -13,7 +13,7 @@ from typing import Any, Optional
 
 TOOLKIT_URL = "https://github.com/KalyanKS-NLP/llm-engineer-toolkit"
 
-# kind: agent | skill-pack | cli | service | framework | model
+# kind: agent | skill-pack | cli | service | framework | model | app (self-hosted) | runtime (local LLMs)
 AGENTS_CATALOG: list[dict[str, Any]] = [
     # --- coding agents / orchestrators -------------------------------------------------
     dict(id="t3code", name="t3code", repo="pingdotgg/t3code", kind="agent", license="MIT",
@@ -104,10 +104,47 @@ AGENTS_CATALOG: list[dict[str, Any]] = [
     dict(id="oyama", name="Oyama AI Video Studio", repo="jamesk9526/Oyama-AI-Video-Studio", kind="framework", license="see repo",
          description="استوديو فيديو AI (TypeScript).",
          integration="catalog"),
-    dict(id="comfyui", name="ComfyUI", repo="comfyanonymous/ComfyUI", kind="framework", license="GPL-3.0",
+    dict(id="comfyui", name="ComfyUI", repo="Comfy-Org/ComfyUI", kind="framework", license="GPL-3.0",
          description="واجهة عقدية لتشغيل نماذج الانتشار — تشغّل كل نماذج الصور/الفيديو في القائمة.",
          integration="tools: comfyui_run(workflow) — اضبط COMFYUI_URL (افتراضي http://127.0.0.1:8183)",
          install="git clone https://github.com/comfyanonymous/ComfyUI && cd ComfyUI && pip install -r requirements.txt"),
+    # --- self-hosted open-source apps & services (the «10 open-source AI tools» list) ------
+    dict(id="fooocus", name="Fooocus", repo="lllyasviel/Fooocus", kind="app", license="GPL-3.0",
+         description="توليد صور محلي بجودة عالية (SDXL) بضغطة واحدة — بديل Midjourney بدون تعقيد (4GB VRAM تكفي).",
+         integration="tools: generate_image(provider='fooocus') عبر Fooocus-API محلي (FOOOCUS_API_URL، افتراضي http://127.0.0.1:8886) · skill: local-ai/fooocus. ملاحظة: التطوير خامد منذ 2025 لكنه يعمل",
+         install="git clone https://github.com/lllyasviel/Fooocus && cd Fooocus && python launch.py   ·   واجهة API: https://github.com/mrhan1993/Fooocus-API"),
+    dict(id="ollama", name="Ollama", repo="ollama/ollama", kind="runtime", license="MIT",
+         description="تشغيل نماذج LLM محلياً بدون إنترنت (Llama، Qwen، Gemma، DeepSeek، gpt-oss، Kimi، GLM…) — بدون اشتراك.",
+         integration="provider preset «ollama» — api_base http://127.0.0.1:11434 (يدعم tool calls) · skill: local-ai/ollama",
+         install="curl -fsSL https://ollama.com/install.sh | sh   ثم   ollama pull qwen3:8b"),
+    dict(id="openvoice", name="OpenVoice V2", repo="myshell-ai/OpenVoice", kind="model", license="MIT",
+         description="استنساخ فوري للصوت من مقطع مرجعي قصير مع التحكم في النبرة (en/es/fr/zh/ja/ko — لا يدعم العربية).",
+         integration="skill: local-ai/openvoice (تثبيت + أمثلة ToneColorConverter) — يحتاج GPU؛ لا يُشغَّل في بيئة التطوير هذه",
+         install="git clone https://github.com/myshell-ai/OpenVoice && cd OpenVoice && pip install -e ."),
+    dict(id="penpot", name="Penpot", repo="penpot/penpot", kind="app", license="MPL-2.0",
+         description="منصة تصميم مفتوحة المصدر للفرق المنتجة (بديل Figma) تعمل ذاتياً بالكامل.",
+         integration="catalog + skill: local-ai/penpot (docker compose) — المستودع يوفر أيضاً صورة خادم Penpot MCP",
+         install="curl -o docker-compose.yaml https://raw.githubusercontent.com/penpot/penpot/main/docker/images/docker-compose.yaml && docker compose -p penpot up -d"),
+    dict(id="appflowy", name="AppFlowy", repo="AppFlowy-IO/AppFlowy", kind="app", license="AGPL-3.0",
+         description="مساحة عمل AI تعاونية (مشاريع، ويكي، فرق) تحفظ بياناتك محلياً — بديل Notion.",
+         integration="catalog + skill: local-ai/appflowy — تطبيق مستقل؛ الوكيل يكتب ملفات Markdown/CSV يمكنك استيرادها فيه",
+         install="https://github.com/AppFlowy-IO/AppFlowy/releases  (سطح المكتب)  ·  AppFlowy Cloud للاستضافة الذاتية"),
+    dict(id="n8n", name="n8n", repo="n8n-io/n8n", kind="service", license="Sustainable Use License (fair-code)",
+         description="منصة أتمتة سير العمل (400+ تكامل) مع عقد AI — استضافة ذاتية كاملة.",
+         integration="tools: n8n_webhook(workflow, payload) — شغّل أي سيناريو من المحادثة (N8N_WEBHOOK_BASE_URL) · skill: local-ai/n8n",
+         install="npm install -g n8n && n8n start   ·   docker run -it --rm -p 5678:5678 n8nio/n8n"),
+    dict(id="calcom", name="Cal.com", repo="calcom/cal.diy", kind="app", license="AGPL-3.0 (see repo)",
+         description="بنية حجز مواعيد مفتوحة المصدر (بديل Calendly) مع API v2 كامل (slots، bookings، event types).",
+         integration="catalog + skill: local-ai/calcom (API v2 + مفاتيح) — احجز عبر API أو اربطه بسيناريو n8n_webhook",
+         install="self-host: https://github.com/calcom/cal.diy#self-hosting   ·   أو Cal.com Cloud مع API key"),
+    dict(id="supabase", name="Supabase", repo="supabase/supabase", kind="service", license="Apache-2.0",
+         description="منصة Backend متكاملة: Postgres، مصادقة، تخزين ملفات، Edge Functions، Realtime.",
+         integration="tools: supabase_query (قراءة + اكتشاف الجداول) + supabase_insert (الكتابة تتطلب SUPABASE_ALLOW_WRITE=1) عبر PostgREST · skill: local-ai/supabase",
+         install="npm i -g supabase && supabase init   ·   أو مشروع مجاني: https://supabase.com/dashboard"),
+    dict(id="cline", name="Cline", repo="cline/cline", kind="cli", license="Apache-2.0",
+         description="وكيل برمجة مستقل (VS Code / JetBrains / CLI) يفهم الكود ويعدّله وينفّذ ميزات كاملة.",
+         integration="delegate: cline (تنفيذ) أو cline-plan (وضع الخطة فقط) — يتطلب AGENT_STUDIO_ENABLE_SHELL=1 · skill: local-ai/cline",
+         install="npm i -g cline && cline auth"),
 ]
 
 # kind: image | video · endpoints: provider -> slug (verified = taken from the repo README)
@@ -146,6 +183,9 @@ MEDIA_CATALOG: list[dict[str, Any]] = [
          vram="انظر المستودع", local="PyTorch · HF Space", endpoints={}, note="محلي فقط"),
     dict(id="skyreels-v3", kind="video", name="SkyReels-V3", repo="SkyworkAI/SkyReels-V3", license="see repo",
          vram="24GB (FP8)", local="PyTorch · HF Space", endpoints={}, note="محلي فقط"),
+    dict(id="fooocus", kind="image", name="Fooocus (SDXL)", repo="lllyasviel/Fooocus", license="GPL-3.0",
+         vram="4GB (Minimal) · 8GB+ (Speed/Quality)", local="Fooocus · Fooocus-API",
+         endpoints={"fooocus": ("text-to-image", False)}, note="محلي عبر Fooocus-API (المسار غير مُختبَر هنا — لا GPU في البيئة التجريبية)"),
 ]
 
 
@@ -167,4 +207,12 @@ DELEGATES: dict[str, dict[str, Any]] = {
     "ffmpeg": dict(binary="ffmpeg", template="-hide_banner -y {task}", split=True, cwd="files", timeout=300,
                    install="apt install ffmpeg  /  brew install ffmpeg", repo="https://github.com/kajisho5/ffmpeg-skill",
                    hint="video/audio processing — task = ffmpeg arguments (load the ffmpeg-skill first); runs inside the agent files folder"),
+    # Cline CLI runs headless when stdout is captured; `--auto-approve` defaults to true upstream, so a delegated
+    # task can edit files and run commands inside its working directory. 'cline-plan' (-p) only analyses/proposes.
+    "cline": dict(binary="cline", args=[], template="{task}", split=False, cwd="files", timeout=900,
+                  install="npm i -g cline && cline auth", repo="https://github.com/cline/cline",
+                  hint="autonomous coding agent — task = one self-contained instruction; works headless inside the agent files folder and may edit files / run commands"),
+    "cline-plan": dict(binary="cline", args=["-p"], template="{task}", split=False, cwd="files", timeout=600,
+                       install="npm i -g cline && cline auth", repo="https://github.com/cline/cline",
+                       hint="Cline in Plan mode (-p): reads the workspace and returns a plan without modifying files"),
 }

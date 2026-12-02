@@ -34,7 +34,7 @@ def test_media_catalogue_is_consistent():
     for m in MEDIA_CATALOG:
         assert m["kind"] in ("image", "video") and m["repo"] and isinstance(m["endpoints"], dict)
         for provider, (slug, verified) in m["endpoints"].items():
-            assert provider in ("replicate", "fal", "bfl") and slug and isinstance(verified, bool)
+            assert provider in ("replicate", "fal", "bfl", "fooocus") and slug and isinstance(verified, bool)
     assert media_model("flux2")["kind"] == "image" and media_model("LTX-Video (13B)")["kind"] == "video"
 
 
@@ -187,7 +187,7 @@ def test_delegate_is_disabled_by_default(monkeypatch):
     out = delegate("ffmpeg", "-version")
     assert "disabled" in out and "AGENT_STUDIO_ENABLE_SHELL=1" in out
     assert "unknown agent" in delegate("rm", "-rf /")
-    assert set(DELEGATES) == {"t3code", "agent-browser", "ffmpeg"}  # allow-list, nothing else can run
+    assert set(DELEGATES) == {"t3code", "agent-browser", "ffmpeg", "cline", "cline-plan"}  # allow-list, nothing else can run
 
 
 def test_delegate_runs_allowlisted_binary(monkeypatch):

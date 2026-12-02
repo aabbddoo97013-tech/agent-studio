@@ -202,8 +202,16 @@ def main() -> int:
             if entry:
                 index.append(entry)
                 print(f"    ✓ {entry['name']:40} {entry['files']} file(s)")
+    # keep packs that are not vendored from GitHub (e.g. the hand-written "local-ai" pack)
+    index_file = SKILLS_DIR / "index.json"
+    if index_file.is_file():
+        try:
+            kept = [e for e in json.loads(index_file.read_text(encoding="utf-8")) if e.get("pack") not in PACKS]
+            index = kept + index
+        except (ValueError, OSError):
+            pass
     SKILLS_DIR.mkdir(exist_ok=True)
-    (SKILLS_DIR / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
+    index_file.write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\n{len(index)} skills vendored → {SKILLS_DIR}")
     return 0
 

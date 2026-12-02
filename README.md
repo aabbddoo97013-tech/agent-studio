@@ -18,16 +18,17 @@
 | الميزة | التفاصيل |
 |---|---|
 | 🔁 حلقة Tool-calling كاملة | تفكير ← استدعاء أداة ← نتيجة ← … ← إجابة نهائية، مع حد أقصى للخطوات ولوحة تتبّع شفافة |
-| 🧰 22 أداة حقيقية | حاسبة آمنة، ساعة، طقس، ويكيبيديا، بحث ويب، قراءة الروابط، Firecrawl، ملفات، ذاكرة دائمة، توليد صور/فيديو، ComfyUI، فحص البصمة الرقمية، تفويض لوكلاء CLI |
+| 🧰 25 أداة حقيقية | حاسبة آمنة، ساعة، طقس، ويكيبيديا، بحث ويب، قراءة الروابط، Firecrawl، ملفات، ذاكرة دائمة، توليد صور/فيديو، ComfyUI، Fooocus، فحص البصمة الرقمية، تشغيل سيناريوهات n8n، قراءة/كتابة Supabase، تفويض لوكلاء CLI |
 | 👻 البصمة الرقمية (GHOST) | فحص رقم هاتف (البلد/المشغّل/النوع/المنطقة الزمنية من بيانات الرقم) واسم مستخدم عبر 34 موقعاً عاماً شائعاً (478 في الوضع الشامل، قواعد Sherlock) — **مصادر عامة فقط**: لا وسطاء بيانات (Truecaller…) ولا واجهات غير رسمية |
-| 🧩 38 مهارة من 14 حزمة | Agent Skills (Anthropic) · superpowers · impeccable · hallmark · Stitch · Cloudflare security-audit · BugHunter · ffmpeg-skill · claude-seo · instagram · rea-video · HyperFrames · DeepTutor · CLI-Anything — تُحمَّل تدريجياً (`load_skill`) |
+| 🧩 47 مهارة من 15 حزمة | Agent Skills (Anthropic) · superpowers · impeccable · hallmark · Stitch · Cloudflare security-audit · BugHunter · ffmpeg-skill · claude-seo · instagram · rea-video · HyperFrames · DeepTutor · CLI-Anything · **local-ai** (Fooocus · Ollama · OpenVoice · Penpot · AppFlowy · n8n · Cal.com · Supabase · Cline) — تُحمَّل تدريجياً (`load_skill`) |
+| 🏠 10 أدوات مفتوحة المصدر مدمجة | Fooocus · ComfyUI · Ollama · OpenVoice · Penpot · AppFlowy · n8n · Cal.com · Supabase · Cline — أدوات حقيقية حيث توجد واجهة (n8n، Supabase، Fooocus، Cline، Ollama) ومهارات تثبيت/استخدام للباقي |
 | 🧪 وضع تجريبي بدون مفتاح | عقل قواعدي محلي (عربي/إنجليزي) يشغّل كل الأدوات — للتجربة الفورية |
 | 🔌 أي مزوّد عبر LiteLLM | OpenAI · Groq · Gemini · OpenRouter · Ollama · **magpie** (بوابة محلية باشتراكاتك) · مخصص |
 | 🎨 توليد الصور والفيديو | FLUX.2 · HunyuanImage · OmniGen2 · BAGEL · Wan2.1 · LTX-Video · HunyuanVideo · CogVideoX · Mochi عبر Replicate / fal / BFL، وكل النماذج المفتوحة عبر ComfyUI على جهازك |
 | 🤖 تفويض لوكلاء خارجيين | t3code · agent-browser · ffmpeg على جهازك (بتفعيل صريح) — انظر `install_agents.sh` |
 | 💬 واجهة ويب عربية/إنجليزية | محادثة، تتبّع الخطوات، معاينة الوسائط، تنزيل الملفات، إدارة الذاكرة، فهرس الوكلاء والمهارات |
 | 🛡️ أمان | الحاسبة تعتمد AST وليس `eval`، ملفات الوكيل محصورة في مجلد، `read_url` يرفض العناوين الخاصة، مهلة لكل أداة، التفويض معطّل افتراضياً |
-| ✅ اختبارات | 74 اختباراً (`pytest`) تغطي الأدوات والمهارات والموائم والحلقة (بطبقة HTTP وهمية) |
+| ✅ اختبارات | 94 اختباراً (`pytest`) تغطي الأدوات والمهارات والموائم والحلقة (بطبقة HTTP وهمية) |
 
 ## 🚀 التشغيل
 
@@ -45,9 +46,11 @@ pytest -q                     # 65 passed
 |---|---|---|
 | نموذج لغوي | `GROQ_API_KEY` / `GEMINI_API_KEY` / `OPENAI_API_KEY` / `OPENROUTER_API_KEY` | الشريط الجانبي أو `.env` |
 | بوابة magpie | لا مفتاح — `api_base=http://127.0.0.1:3425/v1` | اختر المزوّد «magpie» |
-| صور/فيديو | `REPLICATE_API_TOKEN` / `FAL_KEY` / `BFL_API_KEY` / `COMFYUI_URL` | «مفاتيح إضافية» أو `.env` |
+| صور/فيديو | `REPLICATE_API_TOKEN` / `FAL_KEY` / `BFL_API_KEY` / `COMFYUI_URL` / `FOOOCUS_API_URL` | «مفاتيح إضافية» أو `.env` |
+| n8n · Supabase | `N8N_WEBHOOK_BASE_URL` (+ `N8N_WEBHOOK_HEADER`/`TOKEN`) · `SUPABASE_URL` + `SUPABASE_KEY` (+ `SUPABASE_ALLOW_WRITE=1` للإدراج) | «مفاتيح إضافية» أو `.env` |
+| نموذج محلي | لا مفتاح — اختر المزوّد «ollama» (`api_base=http://localhost:11434`) | الشريط الجانبي |
 | ويب | `FIRECRAWL_API_KEY` | «مفاتيح إضافية» أو `.env` |
-| تشغيل وكلاء CLI | `AGENT_STUDIO_ENABLE_SHELL=1` | `.env` (على جهازك فقط) |
+| تشغيل وكلاء CLI | `AGENT_STUDIO_ENABLE_SHELL=1` (t3code · cline · agent-browser · ffmpeg فقط) | `.env` (على جهازك فقط) |
 
 ```bash
 cp .env.example .env
@@ -67,11 +70,13 @@ cp .env.example .env
 | `list_files` / `read_file` / `write_file` | ملفات مساحة العمل (قابلة للتنزيل) | — |
 | `save_memory` / `recall_memory` / `forget_memory` | ذاكرة دائمة بين الجلسات | — |
 | `list_skills` / `load_skill` | فهرس المهارات وتحميل تعليماتها تدريجياً | — |
-| `generate_image` / `generate_video` | FLUX.2 · Wan · LTX · Hunyuan · CogVideoX… | مفتاح Replicate/fal/BFL |
+| `generate_image` / `generate_video` | FLUX.2 · Wan · LTX · Hunyuan · CogVideoX… · Fooocus (SDXL محلي) | مفتاح Replicate/fal/BFL أو `FOOOCUS_API_URL` |
 | `comfyui_run` | تنفيذ سير عمل ComfyUI (كل النماذج المفتوحة) | ComfyUI على جهازك |
 | `phone_lookup` | بيانات رقم هاتف عامة (libphonenumber) + بحث ويب + استعلامات يدوية + قائمة خصوصية | — |
 | `username_search` | فحص اسم مستخدم في صفحات بروفايل عامة (سريع: 34 موقعاً · شامل: 478) | — |
-| `delegate` | t3code · agent-browser · ffmpeg على جهازك | `AGENT_STUDIO_ENABLE_SHELL=1` |
+| `n8n_webhook` | تشغيل سيناريو أتمتة في n8n الخاص بك (POST/GET مع JSON) | `N8N_WEBHOOK_BASE_URL` |
+| `supabase_query` / `supabase_insert` | اكتشاف الجداول وقراءة صفوف Supabase (فلاتر، ترتيب، صفحات) · إدراج صفوف | `SUPABASE_URL` + `SUPABASE_KEY` (الإدراج: `SUPABASE_ALLOW_WRITE=1`) |
+| `delegate` | t3code · cline / cline-plan · agent-browser · ffmpeg على جهازك | `AGENT_STUDIO_ENABLE_SHELL=1` |
 
 ## 🧩 الوكلاء والمهارات المدمجة
 
@@ -93,10 +98,27 @@ cp .env.example .env
 
 > المعرّفات (slugs) غير المؤكدة من المستندات الرسمية معلّمة بـ `*` في الواجهة — عدّلها في `agent_studio/catalog.py` عند الحاجة.
 
+### 🧰 القائمة الثانية: 10 أدوات مفتوحة المصدر (Fooocus → Cline)
+
+| # | المستودع | الترخيح | كيف دُمج هنا | التثبيت |
+|---|---|---|---|---|
+| 1 | [lllyasviel/Fooocus](https://github.com/lllyasviel/Fooocus) | GPL-3.0 | `generate_image(provider="fooocus")` عبر [Fooocus-API](https://github.com/mrhan1993/Fooocus-API) محلي (`FOOOCUS_API_URL`، المنفذ 8886) · مهارة `fooocus` · التطوير خامد منذ 2025 | `./install_agents.sh fooocus` |
+| 2 | [Comfy-Org/ComfyUI](https://github.com/Comfy-Org/ComfyUI) | GPL-3.0 | **موجود مسبقاً** — أداة `comfyui_run` لتشغيل كل النماذج المفتوحة محلياً | `./install_agents.sh comfyui` |
+| 3 | [ollama/ollama](https://github.com/ollama/ollama) | MIT | **موجود مسبقاً** كمزوّد «ollama» (نماذج محلية بدون مفتاح، تدعم tool calls) · مهارة `ollama` لاختيار النموذج حسب العتاد | `./install_agents.sh ollama` |
+| 4 | [myshell-ai/OpenVoice](https://github.com/myshell-ai/OpenVoice) | MIT | مهارة `openvoice` (تثبيت + أمثلة ToneColorConverter) — يحتاج GPU ولا يُشغَّل هنا؛ V2 لا يدعم العربية | `./install_agents.sh openvoice` |
+| 5 | [penpot/penpot](https://github.com/penpot/penpot) | MPL-2.0 | مهارة `penpot` (استضافة ذاتية بـ Docker، مؤشر إلى خادم Penpot MCP) — الوكيل يكتب SVG/HTML للتصميم | `./install_agents.sh penpot` |
+| 6 | [AppFlowy-IO/AppFlowy](https://github.com/AppFlowy-IO/AppFlowy) | AGPL-3.0 | مهارة `appflowy` — الوكيل ينتج Markdown/CSV للاستيراد؛ يشارك Ollama نفسه للـ AI المحلي | تطبيق سطح المكتب من المستودع |
+| 7 | [n8n-io/n8n](https://github.com/n8n-io/n8n) | Sustainable Use (fair-code) | أداة **`n8n_webhook`**: شغّل أي سيناريو من المحادثة (`N8N_WEBHOOK_BASE_URL`) · مهارة `n8n` لتصميم السيناريوهات | `./install_agents.sh n8n` |
+| 8 | [calcom/cal.diy](https://github.com/calcom/cal.diy) | AGPL-3.0 (انظر المستودع) | مهارة `calcom` (API v2: slots/bookings/event types) — الحجز عبر جسر n8n_webhook أو سكربت بمفتاح المستخدم | استضافة ذاتية أو Cal.com Cloud |
+| 9 | [supabase/supabase](https://github.com/supabase/supabase) | Apache-2.0 | أداتا **`supabase_query`** (اكتشاف المخطط + قراءة بفلاتر) و**`supabase_insert`** (الكتابة تتطلب `SUPABASE_ALLOW_WRITE=1`) · مهارة `supabase` | `./install_agents.sh supabase` |
+| 🔟 | [cline/cline](https://github.com/cline/cline) | Apache-2.0 | `delegate: cline` (تنفيذ) / `cline-plan` (وضع الخطة فقط) خلف `AGENT_STUDIO_ENABLE_SHELL=1` · مهارة `cline` (مرجع CLI) | `./install_agents.sh cline` |
+
+> كل ما يحتاج GPU (Fooocus، OpenVoice) أو خدمة تعمل على جهازك (n8n، Supabase، Ollama) لا يعمل داخل هذه البيئة التجريبية (بدون GPU/ذاكرة محدودة) — الأدوات تُرجع رسالة إعداد واضحة بدل الفشل الصامت.
+
 ### تثبيت الوكلاء الخارجية (اختياري)
 ```bash
-./install_agents.sh          # قائمة
-./install_agents.sh t3code   # تثبيت واحد
+./install_agents.sh          # قائمة (t3code · cline · ollama · n8n · fooocus · supabase · penpot · openvoice …)
+./install_agents.sh cline    # تثبيت واحد
 AGENT_STUDIO_ENABLE_SHELL=1 ./run.sh   # تفعيل التفويض على جهازك
 ```
 
@@ -112,8 +134,8 @@ agent_studio/
 ├── schemas.py · config.py
 ├── providers/                  # base · litellm · demo
 └── tools/                      # calculator · datetime · files · memory · weather · wikipedia · web_search
-                                # web (read_url, firecrawl) · media (image/video/ComfyUI) · delegate · skills_tools
-skills/<pack>/<skill>/SKILL.md  # 38 مهارة مضمّنة (scripts/fetch_skills.py)
+                                # web (read_url, firecrawl) · media (image/video/ComfyUI/Fooocus) · automations (n8n, Supabase) · delegate · skills_tools
+skills/<pack>/<skill>/SKILL.md  # 47 مهارة: 38 مضمّنة من 14 حزمة (scripts/fetch_skills.py) + 9 في حزمة local-ai
 scripts/fetch_skills.py         # يجلب المهارات من مصادرها (markdown فقط) ويولّد skills/index.json
 tests/                          # pytest
 ```
@@ -135,4 +157,4 @@ Apache-2.0 — مثل المستودع الأصلي. المهارات المضم
 
 ## English summary
 
-**Agent Studio** is a Python tool-calling agent with a Streamlit web UI. It plans, calls 22 real tools (safe calculator, clock, weather, Wikipedia, DuckDuckGo, URL reading, Firecrawl, sandboxed files, persistent memory, image/video generation via Replicate/fal/BFL/ComfyUI, **GHOST digital-footprint check** (phone-number metadata + username search on public profile pages, public sources only, no data brokers), shell delegation to t3code/agent-browser/ffmpeg) and progressively loads 38 vendored **Agent Skills** from 14 packs (Anthropic, superpowers, impeccable, hallmark, Stitch, Cloudflare security-audit, BugHunter, ffmpeg, claude-seo, instagram, rea-video, HyperFrames, DeepTutor, CLI-Anything). It runs **immediately without any API key** (rule-based demo brain) and upgrades to any LLM through **LiteLLM** (OpenAI, Groq, Gemini, OpenRouter, Ollama, the local **magpie** gateway, or any OpenAI-compatible endpoint). `pip install -r requirements.txt && ./run.sh` · `pytest -q` (74 tests). The README tables map every repository in your list to how it is integrated.
+**Agent Studio** is a Python tool-calling agent with a Streamlit web UI. It plans, calls 25 real tools (safe calculator, clock, weather, Wikipedia, DuckDuckGo, URL reading, Firecrawl, sandboxed files, persistent memory, image/video generation via Replicate/fal/BFL/ComfyUI/Fooocus, **GHOST digital-footprint check** (phone-number metadata + username search on public profile pages, public sources only, no data brokers), **n8n** workflow webhooks, **Supabase** reads/inserts through PostgREST, shell delegation to t3code/cline/agent-browser/ffmpeg) and progressively loads 47 **Agent Skills** from 15 packs (38 vendored: Anthropic, superpowers, impeccable, hallmark, Stitch, Cloudflare security-audit, BugHunter, ffmpeg, claude-seo, instagram, rea-video, HyperFrames, DeepTutor, CLI-Anything; plus 9 written for the open-source apps Fooocus, Ollama, OpenVoice, Penpot, AppFlowy, n8n, Cal.com, Supabase, Cline). It runs **immediately without any API key** (rule-based demo brain) and upgrades to any LLM through **LiteLLM** (OpenAI, Groq, Gemini, OpenRouter, Ollama, the local **magpie** gateway, or any OpenAI-compatible endpoint). `pip install -r requirements.txt && ./run.sh` · `pytest -q` (94 tests). The README tables map every repository in your list to how it is integrated.

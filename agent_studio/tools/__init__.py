@@ -100,6 +100,7 @@ class ToolRegistry:
 
 def build_default_registry(timeout: Optional[float] = None) -> ToolRegistry:
     """All built-in tools. Safe to call repeatedly (cheap)."""
+    from .automations import N8N_TOOL, SUPABASE_INSERT_TOOL, SUPABASE_QUERY_TOOL
     from .calculator import CALCULATOR_TOOL
     from .datetime_tool import DATETIME_TOOL
     from .delegate import DELEGATE_TOOL
@@ -126,6 +127,8 @@ def build_default_registry(timeout: Optional[float] = None) -> ToolRegistry:
         GENERATE_IMAGE_TOOL, GENERATE_VIDEO_TOOL, COMFYUI_TOOL, DELEGATE_TOOL,
         # footprint
         PHONE_LOOKUP_TOOL, USERNAME_SEARCH_TOOL,
+        # automations & backend (n8n, Supabase)
+        N8N_TOOL, SUPABASE_QUERY_TOOL, SUPABASE_INSERT_TOOL,
     ]
     return ToolRegistry(tools, timeout=timeout or config.TOOL_TIMEOUT_SECONDS)
 

@@ -16,6 +16,7 @@ from . import Tool
 
 
 def delegate(agent: str, task: str, timeout: int | None = None) -> str:
+    """Run an allow-listed external CLI (see catalog.DELEGATES) with the user's task; never a free-form shell."""
     spec: dict[str, Any] | None = DELEGATES.get(agent)
     if spec is None:
         return f"ERROR: unknown agent '{agent}'. Delegatable: {', '.join(DELEGATES)}."
@@ -28,7 +29,9 @@ def delegate(agent: str, task: str, timeout: int | None = None) -> str:
     binary = shutil.which(spec["binary"])
     if not binary:
         return f"ERROR: `{spec['binary']}` is not installed on this machine. Install: {spec['install']} ({spec['repo']})."
-    argv = [binary] + (shlex.split(spec["template"].replace("{task}", task)) if spec["split"] else [spec["template"].replace("{task}", task)])
+    argv = [binary] + list(spec.get("args", [])) + (
+        shlex.split(spec["template"].replace("{task}", task)) if spec["split"] else [spec["template"].replace("{task}", task)]
+    )
     cwd = config.FILES_DIR if spec.get("cwd") == "files" else (config.PROJECT_ROOT if spec.get("cwd") else None)
     try:
         proc = subprocess.run(argv, capture_output=True, text=True, timeout=timeout or spec.get("timeout", 180), cwd=cwd)  # noqa: S603
@@ -44,14 +47,15 @@ DELEGATE_TOOL = Tool(
     name="delegate",
     description=(
         "Delegate a self-contained task to an external agent CLI installed on the user's machine: "
-        "'t3code' (coding agent: Claude Code/Codex…), 'agent-browser' (browser automation subcommand), "
-        "'ffmpeg' (arguments). Only works when the host enabled AGENT_STUDIO_ENABLE_SHELL=1. / فوّض مهمة لوكيل خارجي."
+        "'t3code' (coding agent: Claude Code/Codex…), 'cline' / 'cline-plan' (autonomous coding agent — act / plan only), "
+        "'agent-browser' (browser automation subcommand), 'ffmpeg' (arguments). Only works when the host enabled "
+        "AGENT_STUDIO_ENABLE_SHELL=1. / فوّض مهمة لوكيل خارجي."
     ),
     parameters={
         "type": "object",
         "properties": {
             "agent": {"type": "string", "enum": list(DELEGATES)},
-            "task": {"type": "string", "description": "Task description (t3code) or CLI arguments (agent-browser, ffmpeg)."},
+            "task": {"type": "string", "description": "Task description (t3code, cline) or CLI arguments (agent-browser, ffmpeg)."},
             "timeout": {"type": "integer", "description": "Seconds to wait (default per agent)."},
         },
         "required": ["agent", "task"],

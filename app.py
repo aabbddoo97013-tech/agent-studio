@@ -250,7 +250,7 @@ with st.sidebar:
                "لا يوجد مزوّد وسائط — أضف REPLICATE_API_TOKEN أو FAL_KEY أو BFL_API_KEY أو COMFYUI_URL في «المفاتيح الإضافية»")
     config.SETTINGS["image_model"] = st.selectbox("نموذج الصور الافتراضي", IMAGE_MODELS, format_func=lambda m: m if m == "auto" else MEDIA_CATALOG[[x["id"] for x in MEDIA_CATALOG].index(m)]["name"])
     config.SETTINGS["video_model"] = st.selectbox("نموذج الفيديو الافتراضي", VIDEO_MODELS, format_func=lambda m: m if m == "auto" else MEDIA_CATALOG[[x["id"] for x in MEDIA_CATALOG].index(m)]["name"])
-    config.SETTINGS["media_provider"] = st.selectbox("مزوّد الوسائط", ["auto", "replicate", "fal", "bfl", "comfyui"])
+    config.SETTINGS["media_provider"] = st.selectbox("مزوّد الوسائط", ["auto", "replicate", "fal", "bfl", "comfyui", "fooocus"])
 
     with st.expander("🔑 مفاتيح إضافية (اختيارية)"):
         st.caption("تُحفظ في هذه الجلسة فقط · أو ضعها في .env")
@@ -509,10 +509,11 @@ with tab_about:
                    ToolRegistry ({len(all_tools)} أداة، مهلة زمنية لكل استدعاء)
                    core: calculator · current_datetime · files · memory
                    web : read_url · firecrawl_* · web_search · wikipedia_search · get_weather
-                   media: generate_image · generate_video · comfyui_run   (Replicate · fal · BFL · ComfyUI)
-                   skills: list_skills · load_skill   (38 مهارة من 14 حزمة — progressive disclosure)
-                   agents: delegate → t3code · agent-browser · ffmpeg  (على جهازك، بتفعيل صريح)
+                   media: generate_image · generate_video · comfyui_run   (Replicate · fal · BFL · ComfyUI · Fooocus)
+                   skills: list_skills · load_skill   (47 مهارة من 15 حزمة — progressive disclosure)
+                   agents: delegate → t3code · cline · agent-browser · ffmpeg  (على جهازك، بتفعيل صريح)
                    osint: phone_lookup · username_search  (بصمة رقمية من مصادر عامة — Sherlock rules + libphonenumber)
+                   automations: n8n_webhook · supabase_query · supabase_insert  (n8n + Supabase — بعد ضبط العناوين)
 ```
 
 **كيف تعمل الحلقة؟** يرسل الوكيل المحادثة + تعريفات الأدوات إلى النموذج ← إما يجيب مباشرة أو يطلب استدعاء أداة ←

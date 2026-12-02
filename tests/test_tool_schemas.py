@@ -42,6 +42,9 @@ def test_every_tool_runs_with_schema_shaped_arguments(workspace):
         "delegate": {"agent": "ffmpeg", "task": "-version"},
         "phone_lookup": {"phone": "+213555123456", "web": False},
         "username_search": {"username": "nobody-xyz-404", "scope": "fast", "web": False},
+        "n8n_webhook": {"workflow": "test-flow"},        # not configured → ERROR text, no network
+        "supabase_query": {"table": ""},                  # not configured → ERROR text, no network
+        "supabase_insert": {"table": "t", "rows": [{"a": 1}]},  # writes disabled → ERROR text
     }
     for tool in registry.tools:
         args = {k: v for k, v in sample[tool.name].items() if k in tool.parameters.get("properties", {})}

@@ -454,5 +454,113 @@
     "license": "Apache-2.0",
     "category": "أدوات CLI",
     "files": 1
+  },
+  {
+    "name": "fooocus",
+    "description": "Run Fooocus (local SDXL image generator, 4GB VRAM) on the user's own GPU machine and generate images from Agent Studio through Fooocus-API. Use when the user asks about Fooocus, local Midjourney alternatives, or generate_image fails because no hosted provider is configured.",
+    "pack": "local-ai",
+    "dir": "skills/local-ai/fooocus",
+    "skill_file": "skills/local-ai/fooocus/SKILL.md",
+    "source_repo": "https://github.com/lllyasviel/Fooocus",
+    "source_path": "(written for Agent Studio from the project docs — see skills/local-ai/README.md)",
+    "license": "GPL-3.0",
+    "category": "الوسائط",
+    "files": 1
+  },
+  {
+    "name": "ollama",
+    "description": "Run local LLMs with Ollama (Llama, Qwen, Gemma, DeepSeek, gpt-oss, Kimi, GLM…) and plug them into Agent Studio as the «ollama» provider preset (no API key, works offline). Use when the user wants a free/offline model, asks about Ollama, or has no cloud API key.",
+    "pack": "local-ai",
+    "dir": "skills/local-ai/ollama",
+    "skill_file": "skills/local-ai/ollama/SKILL.md",
+    "source_repo": "https://github.com/ollama/ollama",
+    "source_path": "(written for Agent Studio from the project docs — see skills/local-ai/README.md)",
+    "license": "MIT",
+    "category": "النماذج المحلية",
+    "files": 1
+  },
+  {
+    "name": "openvoice",
+    "description": "Clone a voice with OpenVoice V2 (myshell-ai, MIT) from a short reference clip and synthesise speech in en/es/fr/zh/ja/ko. Use when the user wants voice cloning, text-to-speech with a custom timbre, or asks about OpenVoice. Arabic is not supported by V2.",
+    "pack": "local-ai",
+    "dir": "skills/local-ai/openvoice",
+    "skill_file": "skills/local-ai/openvoice/SKILL.md",
+    "source_repo": "https://github.com/myshell-ai/OpenVoice",
+    "source_path": "(written for Agent Studio from the project docs — see skills/local-ai/README.md)",
+    "license": "MIT",
+    "category": "الوسائط",
+    "files": 1
+  },
+  {
+    "name": "penpot",
+    "description": "Self-host Penpot (open-source design platform, Figma alternative, MPL-2.0) with Docker and use it from the agent's workflow — exporting SVG/design specs, linking Penpot MCP, or handing generated UI assets to a team. Use when the user mentions Penpot, open-source design tools, or self-hosting a Figma alternative.",
+    "pack": "local-ai",
+    "dir": "skills/local-ai/penpot",
+    "skill_file": "skills/local-ai/penpot/SKILL.md",
+    "source_repo": "https://github.com/penpot/penpot",
+    "source_path": "(written for Agent Studio from the project docs — see skills/local-ai/README.md)",
+    "license": "MPL-2.0",
+    "category": "التصميم",
+    "files": 1
+  },
+  {
+    "name": "appflowy",
+    "description": "AppFlowy (open-source AI workspace, Notion alternative, AGPL-3.0) — install the desktop/web app, self-host AppFlowy Cloud, and produce documents/databases the agent writes as Markdown/CSV for import. Use when the user mentions AppFlowy, a Notion alternative, or local-first knowledge bases.",
+    "pack": "local-ai",
+    "dir": "skills/local-ai/appflowy",
+    "skill_file": "skills/local-ai/appflowy/SKILL.md",
+    "source_repo": "https://github.com/AppFlowy-IO/AppFlowy",
+    "source_path": "(written for Agent Studio from the project docs — see skills/local-ai/README.md)",
+    "license": "AGPL-3.0",
+    "category": "الإنتاجية",
+    "files": 1
+  },
+  {
+    "name": "n8n",
+    "description": "Trigger and design n8n automations (self-hosted workflow platform, 400+ integrations) from Agent Studio with the n8n_webhook tool — send a JSON payload to a Webhook-triggered workflow and read its response. Use when the user wants automation, asks about n8n, or needs to connect email/sheets/Telegram/CRM actions to the agent.",
+    "pack": "local-ai",
+    "dir": "skills/local-ai/n8n",
+    "skill_file": "skills/local-ai/n8n/SKILL.md",
+    "source_repo": "https://github.com/n8n-io/n8n",
+    "source_path": "(written for Agent Studio from the project docs — see skills/local-ai/README.md)",
+    "license": "Sustainable Use License (fair-code)",
+    "category": "الأتمتة والبيانات",
+    "files": 1
+  },
+  {
+    "name": "calcom",
+    "description": "Cal.com scheduling infrastructure (open-source Calendly alternative) — self-host or use Cal.com Cloud, create API keys, and book slots / list event types through API v2 (directly or via an n8n webhook). Use when the user mentions Cal.com, booking links, appointment scheduling, or availability APIs.",
+    "pack": "local-ai",
+    "dir": "skills/local-ai/calcom",
+    "skill_file": "skills/local-ai/calcom/SKILL.md",
+    "source_repo": "https://github.com/calcom/cal.diy",
+    "source_path": "(written for Agent Studio from the project docs — see skills/local-ai/README.md)",
+    "license": "AGPL-3.0 (see repo)",
+    "category": "الأتمتة والبيانات",
+    "files": 1
+  },
+  {
+    "name": "supabase",
+    "description": "Read and write the user's Supabase (Postgres) database from Agent Studio with supabase_query / supabase_insert — discover tables, filter rows, page results, and insert data; covers keys, RLS and local development with the Supabase CLI. Use when the user mentions Supabase, PostgREST, a hosted Postgres, or asks to query/insert database rows.",
+    "pack": "local-ai",
+    "dir": "skills/local-ai/supabase",
+    "skill_file": "skills/local-ai/supabase/SKILL.md",
+    "source_repo": "https://github.com/supabase/supabase",
+    "source_path": "(written for Agent Studio from the project docs — see skills/local-ai/README.md)",
+    "license": "Apache-2.0",
+    "category": "الأتمتة والبيانات",
+    "files": 1
+  },
+  {
+    "name": "cline",
+    "description": "Cline (autonomous coding agent — VS Code/JetBrains extension or CLI, Apache-2.0) delegated from Agent Studio with the delegate tool ('cline' acts, 'cline-plan' only plans). Use when the user wants an AI pair-programmer to modify a codebase, asks about Cline, or needs headless coding runs.",
+    "pack": "local-ai",
+    "dir": "skills/local-ai/cline",
+    "skill_file": "skills/local-ai/cline/SKILL.md",
+    "source_repo": "https://github.com/cline/cline",
+    "source_path": "(written for Agent Studio from the project docs — see skills/local-ai/README.md)",
+    "license": "Apache-2.0",
+    "category": "أدوات CLI",
+    "files": 1
   }
 ]

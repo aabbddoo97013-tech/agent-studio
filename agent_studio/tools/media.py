@@ -39,6 +39,7 @@ def provider_keys() -> dict[str, str | None]:
         "fal": config.get_key("FAL_KEY", "FAL_API_KEY"),
         "bfl": config.get_key("BFL_API_KEY"),
         "comfyui": config.get_key("COMFYUI_URL"),
+        "fooocus": config.get_key("FOOOCUS_API_URL"),
     }
 
 
@@ -55,6 +56,7 @@ def _no_provider_text(kind: str) -> str:
         "2) fal.ai     → set FAL_KEY (https://fal.ai)\n"
         "3) BFL API    → set BFL_API_KEY (https://docs.bfl.ai) for FLUX.2\n"
         "4) ComfyUI    → run ComfyUI on a GPU machine and set COMFYUI_URL (default http://127.0.0.1:8183) — runs ALL the open models locally\n"
+        "5) Fooocus    → run Fooocus-API on a GPU machine (default http://127.0.0.1:8886) and set FOOCUS_API_URL — simplest local SDXL\n"
         "Keys can be pasted in the sidebar («مفاتيح إضافية») or put in .env."
     )
 
@@ -206,7 +208,46 @@ def _bfl(endpoint: str, payload: dict[str, Any], poll: int) -> Any:
     raise MediaError("BFL API request timed out.")
 
 
-_PROVIDERS = {"replicate": _replicate, "fal": _fal, "bfl": _bfl}
+def _fooocus(endpoint: str, payload: dict[str, Any], poll: int) -> Any:
+    """Fooocus-API (FastAPI wrapper around Fooocus, default port 8886). `endpoint` = 'text-to-image' | 'image-to-image'…"""
+    base = (config.get_key("FOOOCUS_API_URL") or "http://127.0.0.1:8886").rstrip("/")
+    headers = {"Content-Type": "application/json", "Accept": "application/json"}
+    if config.get_key("FOOOCUS_API_KEY"):
+        headers["Authorization"] = f"Bearer {config.get_key('FOOOCUS_API_KEY')}"
+    body: dict[str, Any] = {
+        "prompt": payload.get("prompt", ""),
+        "negative_prompt": payload.get("negative_prompt", ""),
+        "image_number": 1,
+        "image_seed": int(payload["seed"]) if payload.get("seed") is not None else -1,
+        "async_process": False,
+        "response_format": "url",
+    }
+    if payload.get("width") and payload.get("height"):
+        body["aspect_ratios_selection"] = f"{int(payload['width'])}*{int(payload['height'])}"
+    if payload.get("image") and endpoint != "text-to-image":
+        body["image_prompt"] = [payload["image"]]
+    try:
+        r = requests.post(f"{base}/api/v1/generation/{endpoint}", json=body, headers=headers, timeout=30 + poll)
+    except requests.RequestException as exc:
+        raise MediaError(f"cannot reach Fooocus-API at {base} ({exc}). Start it with `python main.py` (port 8886) and set FOOOCUS_API_URL.") from exc
+    if r.status_code >= 400:
+        raise MediaError(f"Fooocus-API {r.status_code}: {r.text[:300]}")
+    data = r.json()
+    if data.get("task_result") not in (None, "success"):
+        raise MediaError(f"Fooocus task {data.get('task_result')}: {str(data)[:200]}")
+    images = data.get("images") or []
+    out: list[dict[str, Any]] = []
+    for img in images[:1]:
+        if img.get("url"):
+            out.append({"url": img["url"]})
+        elif img.get("b64_json"):
+            out.append({"url": "data:image/png;base64," + img["b64_json"]})
+    if not out:
+        raise MediaError(f"Fooocus-API returned no image: {str(data)[:300]}")
+    return {"images": out}
+
+
+_PROVIDERS = {"replicate": _replicate, "fal": _fal, "bfl": _bfl, "fooocus": _fooocus}
 
 
 def _substitute(obj: Any, variables: dict[str, Any]) -> Any:
@@ -386,8 +427,8 @@ GENERATE_IMAGE_TOOL = Tool(
         "type": "object",
         "properties": {
             "prompt": {"type": "string", "description": "Detailed image description (English works best for most models)."},
-            "model": {"type": "string", "enum": ["auto", "flux2", "hunyuanimage-3", "omnigen2", "bagel"], "description": "Model id; 'auto' uses the UI default."},
-            "provider": {"type": "string", "enum": ["auto", "replicate", "fal", "bfl"]},
+            "model": {"type": "string", "enum": ["auto", "flux2", "hunyuanimage-3", "omnigen2", "bagel", "fooocus"], "description": "Model id; 'auto' uses the UI default."},
+            "provider": {"type": "string", "enum": ["auto", "replicate", "fal", "bfl", "fooocus"]},
             "negative_prompt": {"type": "string"},
             "width": {"type": "integer", "description": "e.g. 1024"},
             "height": {"type": "integer", "description": "e.g. 1024"},

@@ -152,6 +152,35 @@ _USERNAME_RE = re.compile(
 _USERNAME_AT = re.compile(r"^\s*@([A-Za-z0-9_.\-]{2,30})\s*$")
 _USERNAME_KV = re.compile(r"(?:username|user|handle|يوزر|اليوزر)\s*[:=]\s*[@\"]?([A-Za-z0-9_.\-]{2,30})", re.IGNORECASE)
 _PHONE_DIAL_RE = re.compile(r"(?:رقم|هاتف|phone|number|tel)\s*[:=]?\s*(\+?\d[\d\s\-().]{7,}\d)", re.IGNORECASE)
+# ---- automations: n8n webhooks / Supabase tables -----------------------------------
+_N8N_KW_RE = re.compile(r"n8n|workflow|سيناريو|سير العمل|الأتمتة", re.IGNORECASE)
+_N8N_STOP = {"n8n", "workflow", "workflows", "run", "trigger", "fire", "execute", "call", "start", "please", "the", "called", "named", "name", "id", "for", "and", "my", "with", "this"}
+_SB_KW = ("supabase", "سوابا", "سوبابا", "postgrest", "قاعده البيانات", "database")
+_SB_TABLE_RE = re.compile(r"(?:table|tables|جدول|from|من|in|في|عرض|اعرض|show|select)\s+([A-Za-z_][A-Za-z0-9_]{1,40})", re.IGNORECASE)
+_SB_STOP = {"me", "the", "all", "my", "in", "from", "supabase", "database", "db", "rows", "row", "table", "tables", "data", "please", "of", "and", "for", "show", "select", "schema", "are", "is", "do", "does", "can", "you", "i", "we", "list", "get", "fetch", "read", "query", "many", "there", "what", "which", "has", "have", "be", "to", "on", "at", "by"}
+_IDENT_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_\-/]{1,80}")
+
+
+def _n8n_workflow(raw: str) -> str | None:
+    """First path-like identifier after the n8n keyword (else before it) that is not a keyword itself."""
+    m = _N8N_KW_RE.search(raw)
+    if not m:
+        return None
+    before = _IDENT_RE.findall(raw[: m.start()])
+    after = _IDENT_RE.findall(raw[m.end():])
+    for ident in after + before[::-1]:
+        if ident.lower() not in _N8N_STOP:
+            return ident.strip("-/")
+    return None
+
+
+def _sb_table(raw: str) -> str:
+    """First identifier after a table/from/show keyword that is not a stop word; empty = list the schema."""
+    for m in _SB_TABLE_RE.finditer(raw):
+        ident = m.group(1)
+        if ident.lower() not in _SB_STOP:
+            return ident
+    return ""
 _READ_HINT = ("اقرا", "اقرأ", "افتح", "لخص", "لخّص", "summari", "read", "open", "fetch", "scrape", "ماذا في", "محتوى", "ماذا يقول", "what does")
 _NAME_RE = re.compile(
     r"(?:باسم|اسمه|اسمها|اسم الملف|اسم|called|named|name it|name the file|file name|filename)\s*:?\s+([^\s,،]+)",
@@ -377,6 +406,17 @@ class DemoProvider(BaseProvider):
         if m:
             return [("load_skill", {"name": (m.group(1) or m.group(2) or "").strip(":")})], thought(["load_skill"])
 
+        # ---- automations: n8n / Supabase ----------------------------------------
+        if _N8N_KW_RE.search(raw):
+            workflow = _n8n_workflow(raw)
+            if workflow:
+                return [("n8n_webhook", {"workflow": workflow})], thought(["n8n_webhook"])
+            return [], ("n8n جاهز — اكتب اسم السيناريو (webhook path) بعد الكلمة، مثلاً: «شغّل سيناريو n8n daily-report». "
+                        "تأكد من ضبط N8N_WEBHOOK_BASE_URL في المفاتيح." if ar else
+                        "n8n is wired — name the workflow after the keyword, e.g. 'run n8n daily-report'. Set N8N_WEBHOOK_BASE_URL in the keys first.")
+        if _has(t, *_SB_KW) or re.search(r"\b(?:table|جدول)\b", t):
+            return [("supabase_query", {"table": _sb_table(raw)})], thought(["supabase_query"])
+
         # ---- digital footprint ------------------------------------------------
         m = _USERNAME_AT.match(raw) or _USERNAME_RE.search(raw) or _USERNAME_KV.search(raw)
         if m:
@@ -483,6 +523,8 @@ class DemoProvider(BaseProvider):
                 parts.append("🤖 " + content)
             elif name in ("phone_lookup", "username_search"):
                 parts.append("👻 " + content)
+            elif name in ("n8n_webhook", "supabase_query", "supabase_insert"):
+                parts.append("⚡ " + content)
             elif name in ("read_url", "firecrawl_scrape"):
                 parts.append("🌐 " + content)
             elif name == "firecrawl_search":
