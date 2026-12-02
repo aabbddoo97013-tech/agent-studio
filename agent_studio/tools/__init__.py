@@ -19,6 +19,8 @@ class Tool:
     parameters: dict[str, Any]
     func: Callable[..., Any]
     category: str = "general"
+    #: optional per-tool timeout (media tools poll for minutes)
+    timeout: float | None = None
 
     def to_schema(self) -> dict[str, Any]:
         return {
@@ -30,10 +32,11 @@ class Tool:
             },
         }
 
-    def run(self, **kwargs: Any) -> str:
+    def run(self, **kwargs: Any) -> str | dict[str, Any]:
+        """Execute; returns a string for the LLM, or ``{"text": str, "files": [paths]}`` with UI attachments."""
         kwargs = {k: v for k, v in kwargs.items() if v is not None}
         out = self.func(**kwargs)
-        if isinstance(out, str):
+        if isinstance(out, (str, dict)):
             return out
         return json.dumps(out, ensure_ascii=False, indent=2, default=str)
 
@@ -68,7 +71,7 @@ class ToolRegistry:
     def execute(self, call: ToolCall, timeout: Optional[float] = None) -> ToolResult:
         tool = self.get(call.name)
         started = time.perf_counter()
-        limit = timeout or self.timeout
+        limit = timeout or (tool.timeout if tool else None) or self.timeout
         if tool is None:
             return ToolResult(
                 call,
@@ -78,8 +81,13 @@ class ToolRegistry:
         executor = ThreadPoolExecutor(max_workers=1)
         try:
             future = executor.submit(tool.run, **(call.arguments or {}))
-            output = future.result(timeout=limit)
-            return ToolResult(call, output=output, ok=True, duration_ms=_ms(started))
+            raw = future.result(timeout=limit)
+            if isinstance(raw, dict):
+                output = str(raw.get("text") or json.dumps(raw, ensure_ascii=False))
+                files = [str(p) for p in raw.get("files") or [] if p]
+            else:
+                output, files = str(raw), []
+            return ToolResult(call, output=output, ok=not output.startswith("ERROR"), duration_ms=_ms(started), files=files)
         except FuturesTimeout:
             return ToolResult(call, f"ERROR: tool '{call.name}' timed out after {limit:.0f}s", ok=False, duration_ms=_ms(started))
         except TypeError as exc:
@@ -94,24 +102,27 @@ def build_default_registry(timeout: Optional[float] = None) -> ToolRegistry:
     """All built-in tools. Safe to call repeatedly (cheap)."""
     from .calculator import CALCULATOR_TOOL
     from .datetime_tool import DATETIME_TOOL
+    from .delegate import DELEGATE_TOOL
     from .files import LIST_FILES_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL
     from .memory import FORGET_MEMORY_TOOL, RECALL_MEMORY_TOOL, SAVE_MEMORY_TOOL
-    from .weather import WEATHER_TOOL
+    from .media import COMFYUI_TOOL, GENERATE_IMAGE_TOOL, GENERATE_VIDEO_TOOL
+    from .skills_tools import LIST_SKILLS_TOOL, LOAD_SKILL_TOOL
+    from .web import FIRECRAWL_SCRAPE_TOOL, FIRECRAWL_SEARCH_TOOL, READ_URL_TOOL
     from .web_search import WEB_SEARCH_TOOL
+    from .weather import WEATHER_TOOL
     from .wikipedia_tool import WIKIPEDIA_TOOL
 
     tools = [
-        CALCULATOR_TOOL,
-        DATETIME_TOOL,
-        WEATHER_TOOL,
-        WIKIPEDIA_TOOL,
-        WEB_SEARCH_TOOL,
-        LIST_FILES_TOOL,
-        READ_FILE_TOOL,
-        WRITE_FILE_TOOL,
-        SAVE_MEMORY_TOOL,
-        RECALL_MEMORY_TOOL,
-        FORGET_MEMORY_TOOL,
+        # core
+        CALCULATOR_TOOL, DATETIME_TOOL,
+        # web
+        READ_URL_TOOL, FIRECRAWL_SCRAPE_TOOL, FIRECRAWL_SEARCH_TOOL, WEB_SEARCH_TOOL, WIKIPEDIA_TOOL, WEATHER_TOOL,
+        # files & memory
+        LIST_FILES_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL, SAVE_MEMORY_TOOL, RECALL_MEMORY_TOOL, FORGET_MEMORY_TOOL,
+        # skills
+        LIST_SKILLS_TOOL, LOAD_SKILL_TOOL,
+        # media & external agents
+        GENERATE_IMAGE_TOOL, GENERATE_VIDEO_TOOL, COMFYUI_TOOL, DELEGATE_TOOL,
     ]
     return ToolRegistry(tools, timeout=timeout or config.TOOL_TIMEOUT_SECONDS)
 

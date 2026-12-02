@@ -18,7 +18,7 @@ def test_schema_properties_are_valid_function_parameters():
 
 
 def test_every_tool_runs_with_schema_shaped_arguments(workspace):
-    registry = build_default_registry(timeout=30)
+    registry = build_default_registry(timeout=10)
     sample = {
         "calculator": {"expression": "2 + 2"},
         "current_datetime": {"timezone": "Africa/Algiers"},
@@ -31,9 +31,20 @@ def test_every_tool_runs_with_schema_shaped_arguments(workspace):
         "save_memory": {"content": "hello", "key": "k"},
         "recall_memory": {"key": "k"},
         "forget_memory": {"key": "k"},
+        "read_url": {"url": "https://example.invalid"},
+        "firecrawl_scrape": {"url": "https://example.invalid"},
+        "firecrawl_search": {"query": "x"},
+        "list_skills": {},
+        "load_skill": {"name": "nope"},
+        "generate_image": {"prompt": "a cat"},
+        "generate_video": {"prompt": "a cat"},
+        "comfyui_run": {"workflow": "{}", "prompt": "a cat"},
+        "delegate": {"agent": "ffmpeg", "task": "-version"},
     }
     for tool in registry.tools:
         args = {k: v for k, v in sample[tool.name].items() if k in tool.parameters.get("properties", {})}
         out = tool.run(**args)
+        if isinstance(out, dict):  # media-style tools return {"text": ..., "files": [...]}
+            out = out["text"]
         assert isinstance(out, str) and out, tool.name
         assert "unexpected keyword argument" not in out, f"{tool.name}: {out}"

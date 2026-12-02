@@ -1,4 +1,4 @@
-"""Central configuration: paths, defaults and LLM provider presets."""
+"""Central configuration: paths, defaults, LLM provider presets, runtime keys/settings."""
 from __future__ import annotations
 
 import os
@@ -6,19 +6,49 @@ from pathlib import Path
 from typing import Any, Optional
 
 APP_NAME = "Agent Studio"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 WORKSPACE_DIR = PROJECT_ROOT / "agent_workspace"
 FILES_DIR = WORKSPACE_DIR / "files"          # sandbox for the file tools
+MEDIA_DIR = FILES_DIR / "media"              # generated images / videos
 MEMORY_FILE = WORKSPACE_DIR / "memory.json"  # persistent key/value memory
+SKILLS_DIR = PROJECT_ROOT / "skills"         # vendored Agent Skills (see scripts/fetch_skills.py)
 
 DEFAULT_TIMEZONE = "Africa/Algiers"
 DEFAULT_CITY = "Tizi Ouzou"
 
 TOOL_TIMEOUT_SECONDS = 25.0
 HTTP_TIMEOUT_SECONDS = 12.0
-USER_AGENT = "AgentStudio/0.1 (educational demo; https://github.com/KalyanKS-NLP/llm-engineer-toolkit)"
+USER_AGENT = "AgentStudio/0.2 (educational demo; https://github.com/KalyanKS-NLP/llm-engineer-toolkit)"
+
+#: API keys pasted in the UI live here for the session only (never persisted). Env vars win if set.
+RUNTIME_KEYS: dict[str, str] = {}
+#: UI-controlled tool defaults (media model/provider). Tools read these at call time.
+SETTINGS: dict[str, Any] = {
+    "image_model": "auto",
+    "video_model": "auto",
+    "media_provider": "auto",
+    "skills_enabled": True,
+}
+
+
+def get_key(*names: str) -> Optional[str]:
+    """First non-empty value among env vars / runtime keys, in order."""
+    for name in names:
+        value = os.getenv(name) or RUNTIME_KEYS.get(name)
+        if value:
+            return value.strip()
+    return None
+
+
+def shell_delegation_enabled() -> bool:
+    return os.getenv("AGENT_STUDIO_ENABLE_SHELL", "").strip() in ("1", "true", "yes")
+
+
+def allow_private_urls() -> bool:
+    return os.getenv("AGENT_STUDIO_ALLOW_PRIVATE_URLS", "").strip() in ("1", "true", "yes")
+
 
 # Each preset is expressed in LiteLLM's model notation so one code path serves all.
 PROVIDER_PRESETS: dict[str, dict[str, Any]] = {
@@ -67,6 +97,17 @@ PROVIDER_PRESETS: dict[str, dict[str, Any]] = {
         "key_env": "OPENROUTER_API_KEY",
         "key_url": "https://openrouter.ai/keys",
     },
+    "magpie": {
+        "label": "🧠 magpie — بوابة اشتراكاتك المحلية",
+        "model": "openai/deepseek/deepseek-v4-pro",
+        "requires_key": False,
+        "needs_api_base": False,
+        "api_base": "http://127.0.0.1:3425/v1",
+        "key_env": "",
+        "key_url": "https://github.com/yetone/magpie",
+        "default_key": "magpie",
+        "hint": "mgpie gateway speaks OpenAI Chat + tool calls on 127.0.0.1:3425 · model = provider/model from `magpie` list",
+    },
     "ollama": {
         "label": "Ollama — نموذج محلي على جهازك",
         "model": "ollama/llama3.2",
@@ -92,6 +133,7 @@ def ensure_dirs() -> None:
     """Create the agent workspace directories if missing."""
     WORKSPACE_DIR.mkdir(parents=True, exist_ok=True)
     FILES_DIR.mkdir(parents=True, exist_ok=True)
+    MEDIA_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def env_key(name: Optional[str]) -> Optional[str]:

@@ -47,6 +47,7 @@ class Agent:
         schemas = self.registry.schemas(self.enabled_tools)
 
         steps: list[StepTrace] = []
+        attachments: list[str] = []
         last_thought = ""
         for step_no in range(1, self.max_steps + 1):
             t0 = time.perf_counter()
@@ -86,12 +87,14 @@ class Agent:
                     model=response.model or self.provider.model,
                     provider=self.provider.name,
                     total_duration_ms=_ms(started),
+                    attachments=attachments,
                 )
 
             messages.append(self._assistant_message(response))
             for call in response.tool_calls:
                 result: ToolResult = self.registry.execute(call, timeout=self.tool_timeout)
                 trace.results.append(result)
+                attachments.extend(result.files)
                 tool_message: Message = {"role": "tool", "tool_call_id": call.id, "content": result.output}
                 if self.provider.include_tool_name:
                     tool_message["name"] = call.name
@@ -115,6 +118,7 @@ class Agent:
             provider=self.provider.name,
             total_duration_ms=_ms(started),
             reached_limit=True,
+            attachments=attachments,
         )
 
     # -- internals -----------------------------------------------------------

@@ -23,6 +23,7 @@ class ToolResult:
     output: str
     ok: bool = True
     duration_ms: float = 0.0
+    files: list[str] = field(default_factory=list)  # attachments produced (images, videos, downloads…)
 
     @property
     def name(self) -> str:
@@ -81,6 +82,7 @@ class AgentResult:
     total_duration_ms: float = 0.0
     reached_limit: bool = False
     error: Optional[str] = None
+    attachments: list[str] = field(default_factory=list)  # file paths to show the user (images, videos…)
 
     @property
     def tool_calls_count(self) -> int:

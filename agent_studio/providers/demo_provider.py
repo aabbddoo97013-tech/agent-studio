@@ -50,6 +50,19 @@ def _today() -> str:
     return datetime.now().strftime("%Y-%m-%d %H:%M")
 
 
+def _strip_trigger(text: str, triggers: tuple[str, ...]) -> str:
+    """Remove the generation trigger from a prompt: 'generate an image of a cat' -> 'a cat'."""
+    low = text.lower()
+    best = max((trig for trig in triggers if trig in low), key=len, default=None)
+    if not best:
+        return _strip_edges(text)
+    idx = low.index(best) + len(best)
+    rest = text[idx:]
+    rest = re.sub(r"^\s*(?:لي|لي عن|عن|ل|ب|of|for|me|showing|depicting|with)\b\s*", "", rest, count=1, flags=re.IGNORECASE)
+    rest = re.sub(r"^\s*ل(?=[\u0621-\u064A])", "", rest, count=1)  # attached Arabic lam: "لموج البحر" -> "موج البحر"
+    return _strip_edges(rest) or _strip_edges(text)
+
+
 # ----------------------------------------------------------------------------
 # intent extraction
 # ----------------------------------------------------------------------------
@@ -107,6 +120,28 @@ _WIKI = (
     "history of", "meaning of", "what do you know about",
 )
 _FILE_RE = re.compile(r"([\w\-.][\w\-. ]*\.(?:txt|md|csv|json|py|html|yml|yaml|log))", re.IGNORECASE)
+# ---- media / web / skills -------------------------------------------------
+_IMAGE_TRIG = (
+    "ارسم", "رسم ل", "صوره ل", "صورة ل", "ولد صوره", "ولّد صوره", "ولد لي صوره", "انشئ صوره", "أنشئ صورة", "صمم شعار", "صمم لي",
+    "صوره عن", "صورة عن", "generate an image", "generate image", "create an image", "create a picture", "draw me", "draw a",
+    "draw an", "make an image", "image of", "picture of", "logo for", "logo of", "illustration of", "text to image", "text-to-image",
+)
+_VIDEO_TRIG = (
+    "ولد فيديو", "ولّد فيديو", "انشئ فيديو", "أنشئ فيديو", "اصنع فيديو", "صنع فيديو", "فيديو ل", "فيديو عن", "حرك صوره", "حرك صورة",
+    "generate a video", "generate video", "create a video", "make a video", "video of", "animate", "text to video", "text-to-video",
+)
+_SKILLS_LIST = (
+    "ما هي المهارات", "ما المهارات", "ماذا لديك من مهارات", "ما هي مهاراتك", "اعرض المهارات", "اعرض قائمه المهارات", "قائمه المهارات",
+    "قائمة المهارات", "list skills", "show skills", "what skills", "available skills", "skills list", "which skills",
+)
+_SKILL_LOAD = re.compile(
+    r"(?:افتح|احمل|حمّل|استخدم|شغل|اشغل|load|open|activate|use|show|read)\s+(?:the\s+)?(?:مهارة|مهاره|المهارة|المهاره|skill)\s+"
+    r"(?:باسم|اسم|named|called|:)?\s*[\"'“]?(?!باسم|اسم)([A-Za-z0-9_\-\u0600-\u06FF:]+)"
+    r"|(?:load|use|open|activate|show)\s+(?:the\s+)?([A-Za-z0-9_\-]+)\s+skill\b",
+    re.IGNORECASE,
+)
+_URL_RE = re.compile(r"https?://[^\s<>\"'()]+", re.IGNORECASE)
+_READ_HINT = ("اقرا", "اقرأ", "افتح", "لخص", "لخّص", "summari", "read", "open", "fetch", "scrape", "ماذا في", "محتوى", "ماذا يقول", "what does")
 _NAME_RE = re.compile(
     r"(?:باسم|اسمه|اسمها|اسم الملف|اسم|called|named|name it|name the file|file name|filename)\s*:?\s+([^\s,،]+)",
     re.IGNORECASE,
@@ -324,6 +359,24 @@ class DemoProvider(BaseProvider):
         if short and (_has(t, *_GREET_AR) or _GREET_EN.match(t)):
             return [], _greet_text(ar)
 
+        # ---- skills ---------------------------------------------------------
+        if _has(t, *_SKILLS_LIST):
+            return [("list_skills", {})], thought(["list_skills"])
+        m = _SKILL_LOAD.search(raw)
+        if m:
+            return [("load_skill", {"name": (m.group(1) or m.group(2) or "").strip(":")})], thought(["load_skill"])
+
+        # ---- media generation -------------------------------------------------
+        if _has(t, *_VIDEO_TRIG) and not _has(t, *_IMAGE_TRIG):
+            return [("generate_video", {"prompt": _strip_trigger(raw, _VIDEO_TRIG) or raw})], thought(["generate_video"])
+        if _has(t, *_IMAGE_TRIG):
+            return [("generate_image", {"prompt": _strip_trigger(raw, _IMAGE_TRIG) or raw})], thought(["generate_image"])
+
+        # ---- read a URL -------------------------------------------------------
+        url = _URL_RE.search(raw)
+        if url:
+            return [("read_url", {"url": url.group(0).rstrip(".,;،")})], thought(["read_url"])
+
         # ---- memory -------------------------------------------------------
         if _has(t, *_RECALL):
             calls.append(("recall_memory", {}))
@@ -403,6 +456,16 @@ class DemoProvider(BaseProvider):
             content = str(m.get("content") or "").strip()
             if name == "calculator":
                 parts.append(f"🧮 **{result_label}:** `{content}`")
+            elif name in ("generate_image", "generate_video", "comfyui_run"):
+                parts.append("🎨 " + content)
+            elif name in ("list_skills", "load_skill"):
+                parts.append("🧩 " + content)
+            elif name == "delegate":
+                parts.append("🤖 " + content)
+            elif name in ("read_url", "firecrawl_scrape"):
+                parts.append("🌐 " + content)
+            elif name == "firecrawl_search":
+                parts.append("📚 " + content)
             elif name == "wikipedia_search" or name == "web_search":
                 parts.append("📚 " + content)
             elif name == "write_file":

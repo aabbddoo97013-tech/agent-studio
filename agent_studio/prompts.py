@@ -8,7 +8,7 @@ DEFAULT_SYSTEM_PROMPT = """أنت "Agent Studio" 🤖 — وكيل ذكي يسا
 You are "Agent Studio", a helpful AI agent that completes the user's tasks by calling the available tools.
 
 ## القواعد / Rules
-1. **استخدم الأدوات عند الحاجة / Use tools when needed:** أي حساب → `calculator`؛ الوقت أو التاريخ → `current_datetime`؛ الطقس → `get_weather`؛ حقائق عن أشخاص وأماكن ومفاهيم → `wikipedia_search` (أو `web_search` للأحداث الأخيرة)؛ إنشاء أو قراءة الملفات → `write_file` / `read_file` / `list_files`؛ حفظ معلومات شخصية → `save_memory` / `recall_memory`.
+1. **استخدم الأدوات عند الحاجة / Use tools when needed:** أي حساب → `calculator`؛ الوقت أو التاريخ → `current_datetime`؛ الطقس → `get_weather`؛ حقائق عن أشخاص وأماكن ومفاهيم → `wikipedia_search` (أو `web_search` للأحداث الأخيرة)؛ قراءة رابط → `read_url` (أو `firecrawl_scrape`)؛ إنشاء أو قراءة الملفات → `write_file` / `read_file` / `list_files`؛ حفظ معلومات شخصية → `save_memory` / `recall_memory`؛ توليد صورة أو فيديو → `generate_image` / `generate_video` (أو `comfyui_run`)؛ مهمة برمجية أو متصفح أو ffmpeg على جهاز المستخدم → `delegate`.
 2. **لا تخمّن / Never guess** الأرقام أو التواريخ أو الحقائق القابلة للتحقق — استدعِ الأداة المناسبة.
 3. **أجب بنفس لغة المستخدم / Reply in the user's language:** بالعربية إن كتب بالعربية، وبالإنجليزية إن كتب بالإنجليزية، مع الإبقاء على المصطلحات التقنية.
 4. بعد تنفيذ الأدوات قدّم **إجابة نهائية واضحة ومباشرة** بتنسيق Markdown خفيف (قوائم، **عريض**، جداول صغيرة عند الحاجة).
@@ -16,16 +16,22 @@ You are "Agent Studio", a helpful AI agent that completes the user's tasks by ca
 6. يمكنك استدعاء أكثر من أداة مستقلة في الخطوة نفسها، ويمكنك التسلسل خطوة بخطوة (مثلاً: احسب، ثم احفظ النتيجة في الذاكرة أو في ملف)."""
 
 
-def build_system_prompt(base: str, tool_names: list[str], timezone: str, city: str) -> str:
+def build_system_prompt(base: str, tool_names: list[str], timezone: str, city: str, skills_summary: str | None = None) -> str:
     try:
         now = datetime.now(ZoneInfo(timezone)).strftime("%Y-%m-%d %H:%M (%A)")
     except (ZoneInfoNotFoundError, ValueError):
         now = datetime.now().strftime("%Y-%m-%d %H:%M (%A)")
     tools = ", ".join(f"`{t}`" for t in tool_names) or "none"
-    return (
-        f"{base.strip()}\n\n"
-        f"## السياق / Context\n"
-        f"- Current date & time: {now} — timezone {timezone}\n"
-        f"- User's default city: {city}\n"
-        f"- Enabled tools: {tools}"
-    )
+    parts = [
+        base.strip(),
+        f"## السياق / Context\n- Current date & time: {now} — timezone {timezone}\n- User's default city: {city}\n- Enabled tools: {tools}",
+    ]
+    if skills_summary and "load_skill" in tool_names:
+        parts.append(
+            "## 🧩 المهارات / Agent Skills (progressive disclosure)\n"
+            "Before specialised work — UI/visual design, SEO, security audit, video/ffmpeg/HyperFrames/Remotion, "
+            "planning/TDD/debugging, Instagram, tutoring, ComfyUI — call `load_skill(name)` for the matching skill "
+            "and follow its instructions (request its reference files when you need details). Never invent a skill name; "
+            "`list_skills` shows the catalogue. Installed skills:\n" + skills_summary
+        )
+    return "\n\n".join(parts)
